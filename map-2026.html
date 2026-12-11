@@ -2,7 +2,6 @@
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
   * {
     box-sizing: border-box;
@@ -20,7 +19,6 @@
     overflow-x: hidden;
   }
 
-  /* Контейнер карти */
   .map-wrapper {
     position: relative;
     width: 100%;
@@ -29,45 +27,6 @@
     overflow: hidden;
     box-shadow: 0 0 25px rgba(0, 240, 255, 0.25);
     border: 2px solid #1f2937;
-    background: #0d1117;
-  }
-
-  /* Режим повного екрана (системний або псевдо-повноекранний для iframe) */
-  .map-wrapper:fullscreen,
-  .map-wrapper.pseudo-fullscreen {
-    position: fixed !important;
-    inset: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    max-width: none !important;
-    border-radius: 0 !important;
-    border: none !important;
-    z-index: 9999 !important;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-
-  .map-wrapper:fullscreen .map-stage,
-  .map-wrapper.pseudo-fullscreen .map-stage {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-
-  .map-wrapper:fullscreen .map-image,
-  .map-wrapper.pseudo-fullscreen .map-image {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-
-  /* Внутрішня сцена, щоб координати кнопок завжди прив'язувалися строго до картинки */
-  .map-stage {
-    position: relative;
-    width: 100%;
   }
 
   .map-image {
@@ -75,118 +34,6 @@
     width: 100%;
     height: auto;
     user-select: none;
-  }
-
-  /* Кнопка повного екрана у правому верхньому куті */
-  .fullscreen-btn {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    z-index: 30;
-    background: rgba(10, 14, 23, 0.88);
-    color: #00f0ff;
-    border: 1.5px solid #00f0ff;
-    border-radius: 8px;
-    padding: 7px 12px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
-    transition: all 0.2s ease;
-  }
-
-  .fullscreen-btn:hover {
-    background: #00f0ff;
-    color: #0d1117;
-    box-shadow: 0 0 18px #00f0ff;
-  }
-
-  /* Екран попередження про портретну орієнтацію на мобільних */
-  .orientation-lock {
-    display: none;
-    position: absolute;
-    inset: 0;
-    background: rgba(9, 13, 22, 0.96);
-    backdrop-filter: blur(6px);
-    z-index: 200;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    padding: 24px;
-    color: #e5e7eb;
-  }
-
-  /* Показуємо заглушку ТІЛЬКИ на мобільних екранах у портретній орієнтації */
-  @media screen and (max-width: 900px) and (orientation: portrait) {
-    .orientation-lock:not(.bypassed) {
-      display: flex;
-    }
-  }
-
-  .phone-icon {
-    width: 48px;
-    height: 80px;
-    border: 3px solid #00f0ff;
-    border-radius: 10px;
-    margin-bottom: 18px;
-    position: relative;
-    box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
-    animation: rotatePhone 2.2s ease-in-out infinite;
-  }
-
-  .phone-icon::after {
-    content: "";
-    position: absolute;
-    bottom: 6px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #00f0ff;
-  }
-
-  @keyframes rotatePhone {
-    0%, 20% { transform: rotate(0deg); }
-    50%, 80% { transform: rotate(-90deg); }
-    100% { transform: rotate(0deg); }
-  }
-
-  .orientation-title {
-    color: #00f0ff;
-    font-size: 18px;
-    font-weight: bold;
-    margin-bottom: 8px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-
-  .orientation-desc {
-    font-size: 14px;
-    color: #9ca3af;
-    max-width: 300px;
-    line-height: 1.5;
-    margin-bottom: 18px;
-  }
-
-  .bypass-btn {
-    background: transparent;
-    border: 1px solid #ff007f;
-    color: #ff79c6;
-    padding: 8px 14px;
-    border-radius: 6px;
-    font-size: 12px;
-    cursor: pointer;
-    transition: 0.2s;
-  }
-
-  .bypass-btn:hover {
-    background: #ff007f;
-    color: #fff;
   }
 
   /* Базовий стиль усіх поїнтів */
@@ -357,47 +204,27 @@
     to { opacity: 1; transform: scale(1); }
   }
 
-  @media (max-width: 750px) {
+  @media (max-width: 600px) {
     .map-point { width: 26px; height: 26px; font-size: 12px; }
     .point-info { width: 24px; height: 24px; }
-    .fullscreen-btn { padding: 5px 9px; font-size: 11px; top: 8px; right: 8px; }
-    .modal-box { padding: 16px; }
-    .modal-title { font-size: 14px; }
-    .modal-text { font-size: 13px; max-height: 60vh; }
+    .modal-box { padding: 18px; }
+    .modal-title { font-size: 15px; }
+    .modal-text { font-size: 14px; }
   }
 </style>
 </head>
 <body>
 
-<div class="map-wrapper" id="mapWrapper">
-  <!-- Кнопка переходу у повний екран -->
-  <button type="button" class="fullscreen-btn" id="fullscreenBtn" title="Розгорнути карту на весь екран">
-    <span id="fsIcon">⛶</span>
-    <span id="fsText">На весь екран</span>
-  </button>
-
-  <!-- Заглушка для вертикального положення телефона -->
-  <div class="orientation-lock" id="orientationLock">
-    <div class="phone-icon"></div>
-    <div class="orientation-title">Переверніть телефон</div>
-    <div class="orientation-desc">
-      Для роботи з інтерактивною картою перейдіть у горизонтальний (альбомний) режим екрана.
-    </div>
-    <button type="button" class="bypass-btn" id="bypassOrientationBtn">Відкрити все одно</button>
-  </div>
-
-  <!-- Сцена карти -->
-  <div class="map-stage" id="mapContainer">
-    <!-- ЗАМІНІТЬ SRC НА ПРЯМЕ ПОСИЛАННЯ НА ВАШУ КАРТИНКУ -->
-    <img src="https://lh3.googleusercontent.com/d/18Otyhz_2FVJoackPY4wFiCm29DS7wzsx" alt="Інтерактивна карта" class="map-image" id="mapImg">
-  </div>
+<div class="map-wrapper" id="mapContainer">
+  <!-- ЗАМІНІТЬ SRC НА ПРЯМЕ ПОСИЛАННЯ НА ВАШУ КАРТИНКУ -->
+  <img src="https://lh3.googleusercontent.com/d/18Otyhz_2FVJoackPY4wFiCm29DS7wzsx" alt="Інтерактивна карта" class="map-image" id="mapImg">
 
   <!-- Модальне вікно для читання легенди -->
   <div class="modal-overlay" id="infoModal">
     <div class="modal-box">
       <div class="modal-header">
         <div class="modal-title" id="modalTitle">Назва локації</div>
-        <button type="button" class="modal-close" id="closeModalBtn" title="Закрити">&times;</button>
+        <button class="modal-close" id="closeModalBtn" title="Закрити">&times;</button>
       </div>
       <div class="modal-text" id="modalText"></div>
     </div>
@@ -455,7 +282,7 @@
       title: "Завдання 1: Зелений Квантовий Буфер",
       top: 78,
       left: 20,
-      url: "https://example.com/task1"
+      url: "https://www.menti.com/alwgvoxoy2n4"
     },
     {
       type: "task",
@@ -463,7 +290,7 @@
       title: "Завдання 2: Кібер-Діброва",
       top: 52,
       left: 45,
-      url: "https://example.com/task2"
+      url: "https://wordwall.net/uk/resource/125872164"
     },
     {
       type: "task",
@@ -471,7 +298,7 @@
       title: "Завдання 3: Залізна Цитадель",
       top: 68,
       left: 82,
-      url: "https://example.com/task3"
+      url: "https://learningapps.org/watch?v=pcrw567mt26"
     },
     {
       type: "task",
@@ -479,7 +306,7 @@
       title: "Завдання 4: Гідро-Дата Каскад",
       top: 26,
       left: 68,
-      url: "https://example.com/task4"
+      url: "https://wordwall.net/uk/resource/125873198"
     },
     {
       type: "task",
@@ -487,25 +314,19 @@
       title: "Завдання 5: Горизонт Порожнечі",
       top: 24,
       left: 22,
-      url: "https://example.com/task5"
+      url: "https://www.flippity.net/v2/vg.php?k=e/2PACX-1vTXcHWTNlodoBnXs1ao8v7Sp80dvHe0LsThY1iotjKUwDwVsQKbG-ZdgZk57ZNqHrOfB1xIyXq6pQWL"
     }
   ];
 
-  const wrapper = document.getElementById('mapWrapper');
   const container = document.getElementById('mapContainer');
   const modal = document.getElementById('infoModal');
   const modalTitle = document.getElementById('modalTitle');
   const modalText = document.getElementById('modalText');
   const closeModalBtn = document.getElementById('closeModalBtn');
-  const fullscreenBtn = document.getElementById('fullscreenBtn');
-  const fsText = document.getElementById('fsText');
-  const fsIcon = document.getElementById('fsIcon');
-  const orientationLock = document.getElementById('orientationLock');
-  const bypassOrientationBtn = document.getElementById('bypassOrientationBtn');
 
-  // Генерація точок
   pointsData.forEach(point => {
     if (point.type === "info") {
+      // Створюємо кнопку для відкриття модального вікна з описом
       const btn = document.createElement('button');
       btn.type = "button";
       btn.className = "map-point point-info";
@@ -521,6 +342,7 @@
 
       container.appendChild(btn);
     } else {
+      // Створюємо посилання для переходу до завдання
       const link = document.createElement('a');
       link.href = point.url;
       link.target = "_blank";
@@ -532,64 +354,6 @@
 
       container.appendChild(link);
     }
-  });
-
-  // Логіка кнопки "На весь екран"
-  function updateFullscreenUI(isFull) {
-    if (isFull) {
-      fsIcon.textContent = "✕";
-      fsText.textContent = "Згорнути";
-    } else {
-      fsIcon.textContent = "⛶";
-      fsText.textContent = "На весь екран";
-    }
-  }
-
-  fullscreenBtn.addEventListener('click', async () => {
-    const isNativeFull = document.fullscreenElement || document.webkitFullscreenElement;
-    const isPseudoFull = wrapper.classList.contains('pseudo-fullscreen');
-
-    if (!isNativeFull && !isPseudoFull) {
-      try {
-        if (wrapper.requestFullscreen) {
-          await wrapper.requestFullscreen();
-        } else if (wrapper.webkitRequestFullscreen) {
-          await wrapper.webkitRequestFullscreen();
-        } else {
-          throw new Error("Fallback to pseudo-fullscreen");
-        }
-        // Спроба автоматично заблокувати альбомну орієнтацію на Android/Chrome
-        if (screen.orientation && screen.orientation.lock) {
-          screen.orientation.lock('landscape').catch(() => {});
-        }
-        updateFullscreenUI(true);
-      } catch (err) {
-        // Якщо Google Sites блокує системний fullscreen — розгортаємо на весь iframe
-        wrapper.classList.add('pseudo-fullscreen');
-        updateFullscreenUI(true);
-      }
-    } else {
-      if (isNativeFull) {
-        if (document.exitFullscreen) {
-          await document.exitFullscreen().catch(() => {});
-        } else if (document.webkitExitFullscreen) {
-          await document.webkitExitFullscreen();
-        }
-      }
-      wrapper.classList.remove('pseudo-fullscreen');
-      updateFullscreenUI(false);
-    }
-  });
-
-  document.addEventListener('fullscreenchange', () => {
-    const isFull = !!document.fullscreenElement;
-    if (!isFull) wrapper.classList.remove('pseudo-fullscreen');
-    updateFullscreenUI(isFull);
-  });
-
-  // Кнопка примусового відкриття у портретному режимі (про всяк випадок)
-  bypassOrientationBtn.addEventListener('click', () => {
-    orientationLock.classList.add('bypassed');
   });
 
   // Закриття модального вікна
