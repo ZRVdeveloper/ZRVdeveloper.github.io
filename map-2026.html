@@ -2,6 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
   * {
     box-sizing: border-box;
@@ -19,6 +20,7 @@
     overflow-x: hidden;
   }
 
+  /* Контейнер карти */
   .map-wrapper {
     position: relative;
     width: 100%;
@@ -27,6 +29,45 @@
     overflow: hidden;
     box-shadow: 0 0 25px rgba(0, 240, 255, 0.25);
     border: 2px solid #1f2937;
+    background: #0d1117;
+  }
+
+  /* Режим повного екрана (системний або псевдо-повноекранний для iframe) */
+  .map-wrapper:fullscreen,
+  .map-wrapper.pseudo-fullscreen {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: none !important;
+    border-radius: 0 !important;
+    border: none !important;
+    z-index: 9999 !important;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .map-wrapper:fullscreen .map-stage,
+  .map-wrapper.pseudo-fullscreen .map-stage {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .map-wrapper:fullscreen .map-image,
+  .map-wrapper.pseudo-fullscreen .map-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* Внутрішня сцена */
+  .map-stage {
+    position: relative;
+    width: 100%;
   }
 
   .map-image {
@@ -34,6 +75,174 @@
     width: 100%;
     height: auto;
     user-select: none;
+  }
+
+  /* Лічильник життів у верхньому лівому куті */
+  .lives-hud {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 30;
+    background: rgba(10, 14, 23, 0.9);
+    border: 1.5px solid #ff007f;
+    border-radius: 8px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 0 14px rgba(255, 0, 127, 0.35);
+    user-select: none;
+  }
+
+  .lives-label {
+    color: #e5e7eb;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .lives-hearts {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .heart {
+    transition: transform 0.25s ease, opacity 0.25s ease, filter 0.25s ease;
+  }
+
+  .heart.lost {
+    opacity: 0.22;
+    filter: grayscale(100%);
+    transform: scale(0.82);
+  }
+
+  .lives-hud.damage {
+    animation: shakeDamage 0.4s ease;
+    border-color: #ff2a55;
+    box-shadow: 0 0 22px rgba(255, 42, 85, 0.8);
+  }
+
+  @keyframes shakeDamage {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  /* Кнопка повного екрана у правому верхньому куті */
+  .fullscreen-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 30;
+    background: rgba(10, 14, 23, 0.88);
+    color: #00f0ff;
+    border: 1.5px solid #00f0ff;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+    transition: all 0.2s ease;
+  }
+
+  .fullscreen-btn:hover {
+    background: #00f0ff;
+    color: #0d1117;
+    box-shadow: 0 0 18px #00f0ff;
+  }
+
+  /* Екран попередження про портретну орієнтацію на мобільних */
+  .orientation-lock {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(9, 13, 22, 0.96);
+    backdrop-filter: blur(6px);
+    z-index: 200;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 24px;
+    color: #e5e7eb;
+  }
+
+  @media screen and (max-width: 900px) and (orientation: portrait) {
+    .orientation-lock:not(.bypassed) {
+      display: flex;
+    }
+  }
+
+  .phone-icon {
+    width: 48px;
+    height: 80px;
+    border: 3px solid #00f0ff;
+    border-radius: 10px;
+    margin-bottom: 18px;
+    position: relative;
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+    animation: rotatePhone 2.2s ease-in-out infinite;
+  }
+
+  .phone-icon::after {
+    content: "";
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #00f0ff;
+  }
+
+  @keyframes rotatePhone {
+    0%, 20% { transform: rotate(0deg); }
+    50%, 80% { transform: rotate(-90deg); }
+    100% { transform: rotate(0deg); }
+  }
+
+  .orientation-title {
+    color: #00f0ff;
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .orientation-desc {
+    font-size: 14px;
+    color: #9ca3af;
+    max-width: 300px;
+    line-height: 1.5;
+    margin-bottom: 18px;
+  }
+
+  .bypass-btn {
+    background: transparent;
+    border: 1px solid #ff007f;
+    color: #ff79c6;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .bypass-btn:hover {
+    background: #ff007f;
+    color: #fff;
   }
 
   /* Базовий стиль усіх поїнтів */
@@ -55,7 +264,14 @@
     transition: all 0.25s ease;
   }
 
-  /* Поїнт-завдання (бірюзовий неон) */
+  /* Зникнення точки після натискання */
+  .map-point.visited {
+    opacity: 0 !important;
+    transform: translate(-50%, -50%) scale(0) !important;
+    pointer-events: none !important;
+    animation: none !important;
+  }
+
   .point-task {
     border: 2px solid #00f0ff;
     color: #00f0ff;
@@ -72,7 +288,6 @@
     z-index: 20;
   }
 
-  /* Інфо-поїнт з легендою (рожево-фіолетовий неон) */
   .point-info {
     width: 30px;
     height: 30px;
@@ -90,7 +305,6 @@
     z-index: 20;
   }
 
-  /* Коротка підказка при наведенні */
   .tooltip {
     position: absolute;
     bottom: 42px;
@@ -123,12 +337,12 @@
     100% { box-shadow: 0 0 0 0 rgba(0, 240, 255, 0); }
   }
 
-  /* Модальне вікно для великого опису локації */
+  /* Модальне вікно */
   .modal-overlay {
     display: none;
     position: absolute;
     inset: 0;
-    background: rgba(5, 8, 15, 0.78);
+    background: rgba(5, 8, 15, 0.82);
     backdrop-filter: blur(4px);
     z-index: 100;
     justify-content: center;
@@ -151,6 +365,12 @@
     color: #e5e7eb;
     position: relative;
     animation: fadeIn 0.2s ease-out;
+  }
+
+  .modal-box.gameover-box {
+    border-color: #ff2a55;
+    box-shadow: 0 0 35px rgba(255, 42, 85, 0.5);
+    text-align: center;
   }
 
   .modal-header {
@@ -199,34 +419,89 @@
     padding-right: 6px;
   }
 
+  .reset-lives-btn {
+    margin-top: 18px;
+    background: #00f0ff;
+    color: #0d1117;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .reset-lives-btn:hover {
+    background: #66f7ff;
+    transform: scale(1.03);
+  }
+
   @keyframes fadeIn {
     from { opacity: 0; transform: scale(0.95); }
     to { opacity: 1; transform: scale(1); }
   }
 
-  @media (max-width: 600px) {
+  @media (max-width: 750px) {
     .map-point { width: 26px; height: 26px; font-size: 12px; }
     .point-info { width: 24px; height: 24px; }
-    .modal-box { padding: 18px; }
-    .modal-title { font-size: 15px; }
-    .modal-text { font-size: 14px; }
+    .lives-hud { padding: 5px 8px; gap: 5px; top: 8px; left: 8px; }
+    .lives-label { font-size: 10px; }
+    .lives-hearts { font-size: 13px; gap: 2px; }
+    .fullscreen-btn { padding: 5px 9px; font-size: 11px; top: 8px; right: 8px; }
+    .modal-box { padding: 16px; }
+    .modal-title { font-size: 14px; }
+    .modal-text { font-size: 13px; max-height: 60vh; }
   }
 </style>
 </head>
 <body>
 
-<div class="map-wrapper" id="mapContainer">
-  <!-- ЗАМІНІТЬ SRC НА ПРЯМЕ ПОСИЛАННЯ НА ВАШУ КАРТИНКУ -->
-  <img src="https://lh3.googleusercontent.com/d/18Otyhz_2FVJoackPY4wFiCm29DS7wzsx" alt="Інтерактивна карта" class="map-image" id="mapImg">
+<div class="map-wrapper" id="mapWrapper">
+  <!-- Лічильник життів зверху зліва -->
+  <div class="lives-hud" id="livesHud" title="Кількість життів (1 перехід на іншу вкладку = -1 життя)">
+    <span class="lives-label">Життя:</span>
+    <div class="lives-hearts" id="livesHearts">
+      <span class="heart">❤️</span>
+      <span class="heart">❤️</span>
+      <span class="heart">❤️</span>
+      <span class="heart">❤️</span>
+      <span class="heart">❤️</span>
+    </div>
+  </div>
 
-  <!-- Модальне вікно для читання легенди -->
+  <!-- Кнопка переходу у повний екран зверху справа -->
+  <button type="button" class="fullscreen-btn" id="fullscreenBtn" title="Розгорнути карту на весь екран">
+    <span id="fsIcon">⛶</span>
+    <span id="fsText">На весь екран</span>
+  </button>
+
+  <!-- Заглушка для вертикального положення телефона -->
+  <div class="orientation-lock" id="orientationLock">
+    <div class="phone-icon"></div>
+    <div class="orientation-title">Переверніть телефон</div>
+    <div class="orientation-desc">
+      Для роботи з інтерактивною картою перейдіть у горизонтальний (альбомний) режим екрана.
+    </div>
+    <button type="button" class="bypass-btn" id="bypassOrientationBtn">Відкрити все одно</button>
+  </div>
+
+  <!-- Сцена карти -->
+  <div class="map-stage" id="mapContainer">
+    <img src="https://lh3.googleusercontent.com/d/18Otyhz_2FVJoackPY4wFiCm29DS7wzsx" alt="Інтерактивна карта" class="map-image" id="mapImg">
+  </div>
+
+  <!-- Модальне вікно для легенди -->
   <div class="modal-overlay" id="infoModal">
-    <div class="modal-box">
+    <div class="modal-box" id="modalBox">
       <div class="modal-header">
         <div class="modal-title" id="modalTitle">Назва локації</div>
-        <button class="modal-close" id="closeModalBtn" title="Закрити">&times;</button>
+        <button type="button" class="modal-close" id="closeModalBtn" title="Закрити">&times;</button>
       </div>
       <div class="modal-text" id="modalText"></div>
+      <div id="gameoverActions" style="display: none;">
+        <button type="button" class="reset-lives-btn" id="resetLivesBtn">Відновити 5 життів</button>
+      </div>
     </div>
   </div>
 </div>
@@ -318,15 +593,74 @@
     }
   ];
 
+  const MAX_LIVES = 5;
+  let lives = MAX_LIVES;
+
+  const wrapper = document.getElementById('mapWrapper');
   const container = document.getElementById('mapContainer');
   const modal = document.getElementById('infoModal');
+  const modalBox = document.getElementById('modalBox');
   const modalTitle = document.getElementById('modalTitle');
   const modalText = document.getElementById('modalText');
+  const gameoverActions = document.getElementById('gameoverActions');
   const closeModalBtn = document.getElementById('closeModalBtn');
+  const resetLivesBtn = document.getElementById('resetLivesBtn');
+  const fullscreenBtn = document.getElementById('fullscreenBtn');
+  const fsText = document.getElementById('fsText');
+  const fsIcon = document.getElementById('fsIcon');
+  const orientationLock = document.getElementById('orientationLock');
+  const bypassOrientationBtn = document.getElementById('bypassOrientationBtn');
+  const livesHud = document.getElementById('livesHud');
+  const heartEls = Array.from(document.querySelectorAll('#livesHearts .heart'));
 
+  // Оновлення візуального стану сердечок
+  function renderLives() {
+    heartEls.forEach((el, index) => {
+      if (index < lives) {
+        el.classList.remove('lost');
+      } else {
+        el.classList.add('lost');
+      }
+    });
+  }
+
+  // Показ вікна завершення життів
+  function showGameOverModal() {
+    modalBox.classList.add('gameover-box');
+    modalTitle.textContent = "Усі життя вичерпано!";
+    modalText.textContent = "Ви перемикалися на інші вкладки 5 разів. Зверніться до вчителя або натисніть кнопку нижче, щоб відновити спроби.";
+    gameoverActions.style.display = "block";
+    modal.classList.add('active');
+  }
+
+  // Відстеження переходу в іншу вкладку
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && lives > 0) {
+      lives--;
+      renderLives();
+
+      livesHud.classList.remove('damage');
+      void livesHud.offsetWidth; // перезапуск анімації
+      livesHud.classList.add('damage');
+
+      if (lives === 0) {
+        showGameOverModal();
+      }
+    }
+  });
+
+  // Скидання життів
+  resetLivesBtn.addEventListener('click', () => {
+    lives = MAX_LIVES;
+    renderLives();
+    modal.classList.remove('active');
+    modalBox.classList.remove('gameover-box');
+    gameoverActions.style.display = "none";
+  });
+
+  // Генерація точок
   pointsData.forEach(point => {
     if (point.type === "info") {
-      // Створюємо кнопку для відкриття модального вікна з описом
       const btn = document.createElement('button');
       btn.type = "button";
       btn.className = "map-point point-info";
@@ -335,6 +669,9 @@
       btn.innerHTML = `${point.label}<span class="tooltip">Легенда локації</span>`;
 
       btn.addEventListener('click', () => {
+        btn.classList.add('visited');
+        modalBox.classList.remove('gameover-box');
+        gameoverActions.style.display = "none";
         modalTitle.textContent = point.title;
         modalText.textContent = point.description;
         modal.classList.add('active');
@@ -342,7 +679,6 @@
 
       container.appendChild(btn);
     } else {
-      // Створюємо посилання для переходу до завдання
       const link = document.createElement('a');
       link.href = point.url;
       link.target = "_blank";
@@ -352,8 +688,67 @@
       link.style.left = point.left + "%";
       link.innerHTML = `${point.label}<span class="tooltip">${point.title}</span>`;
 
+      link.addEventListener('click', () => {
+        link.classList.add('visited');
+      });
+
       container.appendChild(link);
     }
+  });
+
+  // Логіка кнопки "На весь екран"
+  function updateFullscreenUI(isFull) {
+    if (isFull) {
+      fsIcon.textContent = "✕";
+      fsText.textContent = "Згорнути";
+    } else {
+      fsIcon.textContent = "⛶";
+      fsText.textContent = "На весь екран";
+    }
+  }
+
+  fullscreenBtn.addEventListener('click', async () => {
+    const isNativeFull = document.fullscreenElement || document.webkitFullscreenElement;
+    const isPseudoFull = wrapper.classList.contains('pseudo-fullscreen');
+
+    if (!isNativeFull && !isPseudoFull) {
+      try {
+        if (wrapper.requestFullscreen) {
+          await wrapper.requestFullscreen();
+        } else if (wrapper.webkitRequestFullscreen) {
+          await wrapper.webkitRequestFullscreen();
+        } else {
+          throw new Error("Fallback to pseudo-fullscreen");
+        }
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+        updateFullscreenUI(true);
+      } catch (err) {
+        wrapper.classList.add('pseudo-fullscreen');
+        updateFullscreenUI(true);
+      }
+    } else {
+      if (isNativeFull) {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen().catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+          await document.webkitExitFullscreen();
+        }
+      }
+      wrapper.classList.remove('pseudo-fullscreen');
+      updateFullscreenUI(false);
+    }
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    const isFull = !!document.fullscreenElement;
+    if (!isFull) wrapper.classList.remove('pseudo-fullscreen');
+    updateFullscreenUI(isFull);
+  });
+
+  bypassOrientationBtn.addEventListener('click', () => {
+    orientationLock.classList.add('bypassed');
   });
 
   // Закриття модального вікна
