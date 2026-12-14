@@ -32,7 +32,7 @@
     background: #0d1117;
   }
 
-  /* Режим повного екрана (системний або псевдо-повноекранний для iframe) */
+  /* Режим повного екрана */
   .map-wrapper:fullscreen,
   .map-wrapper.pseudo-fullscreen {
     position: fixed !important;
@@ -342,12 +342,12 @@
     display: none;
     position: absolute;
     inset: 0;
-    background: rgba(5, 8, 15, 0.82);
+    background: rgba(5, 8, 15, 0.85);
     backdrop-filter: blur(4px);
     z-index: 100;
     justify-content: center;
     align-items: center;
-    padding: 20px;
+    padding: 16px;
   }
 
   .modal-overlay.active {
@@ -367,6 +367,18 @@
     animation: fadeIn 0.2s ease-out;
   }
 
+  /* Розширене вікно для завдання з iframe */
+  .modal-box.iframe-mode {
+    max-width: 960px;
+    width: 94%;
+    height: 84vh;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    border-color: #00f0ff;
+    box-shadow: 0 0 35px rgba(0, 240, 255, 0.4);
+  }
+
   .modal-box.gameover-box {
     border-color: #ff2a55;
     box-shadow: 0 0 35px rgba(255, 42, 85, 0.5);
@@ -377,17 +389,54 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid rgba(255, 0, 127, 0.35);
-    padding-bottom: 12px;
-    margin-bottom: 14px;
+    gap: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    flex-shrink: 0;
   }
 
   .modal-title {
     color: #ff79c6;
-    font-size: 18px;
+    font-size: 17px;
     font-weight: bold;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.4px;
     text-transform: uppercase;
+  }
+
+  .modal-box.iframe-mode .modal-title {
+    color: #00f0ff;
+  }
+
+  .modal-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .external-link-btn {
+    display: none;
+    text-decoration: none;
+    background: rgba(0, 240, 255, 0.12);
+    border: 1px solid #00f0ff;
+    color: #00f0ff;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: 0.2s;
+  }
+
+  .external-link-btn:hover {
+    background: #00f0ff;
+    color: #0d1117;
+  }
+
+  .modal-box.iframe-mode .external-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
   }
 
   .modal-close {
@@ -403,6 +452,7 @@
     justify-content: center;
     align-items: center;
     transition: 0.2s;
+    flex-shrink: 0;
   }
 
   .modal-close:hover {
@@ -417,6 +467,32 @@
     max-height: 55vh;
     overflow-y: auto;
     padding-right: 6px;
+  }
+
+  .task-iframe-wrap {
+    display: none;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #05080f;
+    border: 1px solid rgba(0, 240, 255, 0.25);
+  }
+
+  .modal-box.iframe-mode .task-iframe-wrap {
+    display: block;
+  }
+
+  .modal-box.iframe-mode .modal-text {
+    display: none;
+  }
+
+  .task-iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
   }
 
   .reset-lives-btn {
@@ -450,7 +526,8 @@
     .lives-hearts { font-size: 13px; gap: 2px; }
     .fullscreen-btn { padding: 5px 9px; font-size: 11px; top: 8px; right: 8px; }
     .modal-box { padding: 16px; }
-    .modal-title { font-size: 14px; }
+    .modal-box.iframe-mode { width: 98%; height: 88vh; padding: 12px; }
+    .modal-title { font-size: 13px; }
     .modal-text { font-size: 13px; max-height: 60vh; }
   }
 </style>
@@ -491,14 +568,22 @@
     <img src="https://lh3.googleusercontent.com/d/18Otyhz_2FVJoackPY4wFiCm29DS7wzsx" alt="Інтерактивна карта" class="map-image" id="mapImg">
   </div>
 
-  <!-- Модальне вікно для легенди -->
+  <!-- Модальне вікно для легенд та завдань (iframe) -->
   <div class="modal-overlay" id="infoModal">
     <div class="modal-box" id="modalBox">
       <div class="modal-header">
         <div class="modal-title" id="modalTitle">Назва локації</div>
-        <button type="button" class="modal-close" id="closeModalBtn" title="Закрити">&times;</button>
+        <div class="modal-controls">
+          <a href="#" target="_blank" rel="noopener noreferrer" class="external-link-btn" id="externalLinkBtn" title="Відкрити у новій вкладці">
+            У новій вкладці ↗
+          </a>
+          <button type="button" class="modal-close" id="closeModalBtn" title="Закрити">&times;</button>
+        </div>
       </div>
       <div class="modal-text" id="modalText"></div>
+      <div class="task-iframe-wrap">
+        <iframe src="" class="task-iframe" id="taskIframe" allow="fullscreen" loading="lazy"></iframe>
+      </div>
       <div id="gameoverActions" style="display: none;">
         <button type="button" class="reset-lives-btn" id="resetLivesBtn">Відновити 5 життів</button>
       </div>
@@ -507,89 +592,101 @@
 </div>
 
 <script>
-  const pointsData = [
-    // --- ІНФО-ПОЇНТИ (відкривають вікно з легендою) ---
+  const MAP_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS2agmjo5hLCtidUHoaufuu_fdNpiI1A-72NZ-5xkFwrTtAjglJTidNBwHWF5wOCQuaQ3NrlgX84MFz/pub?gid=0&single=true&output=csv";
+  const POINTS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS2agmjo5hLCtidUHoaufuu_fdNpiI1A-72NZ-5xkFwrTtAjglJTidNBwHWF5wOCQuaQ3NrlgX84MFz/pub?gid=621859964&single=true&output=csv";
+
+  const DEFAULT_MAP_URL = "https://lh3.googleusercontent.com/d/18Otyhz_2FVJoackPY4wFiCm29DS7wzsx";
+
+  const DEFAULT_POINTS = [
     {
       type: "info",
       label: "?",
       title: "Локація 1: Зелений Квантовий Буфер",
       description: "Кажуть, колись тут вирощували звичайні культури, але після Великого Збою земля навчилася зберігати дані разом із вологою. У цьому секторі прозорі теплиці підсвічуються неоном, а сонячні панелі та дронові модулі працюють як живі процесори, що готують мандрівників до шляху. Саме тут починається єдина ґрунтова стежка, позначена світловими вузлами, наче перший рядок коду. Старожили мережі шепочуть, що грядки реагують на логіку гравців: якщо помилитися з алгоритмом, система перезавантажує посадку. Повітря тут пахне озоном, свіжою землею та нагрітим кремнієм. Кожен, хто ступає на цю ділянку, отримує свій перший «пакет даних» для подальшої подорожі.",
-      top: 88,
-      left: 20
+      x: 20,
+      y: 88,
+      url: ""
     },
     {
       type: "info",
       label: "?",
       title: "Локація 2: Кібер-Діброва",
       description: "Цей густий ліс простягається через центр карти, і його велетенські дерева замість соку качають світлові імпульси. Бірюзові ліани обвивають стовбури, мов оптоволокно, а під ногами мерехтять гриби-маяки та цифрові папороті. Ґрунтова дорога звивається між кронами, створюючи безліч візуальних пасток і розгалужень, де легко втратити фокус. Легенда свідчить, що дерева зберігають кеш усіх програм, які колись запускали в цьому секторі. У сутінках здається, ніби крони перешіптуються двійковим кодом, перевіряючи мандрівників на уважність. Лише пройшовши крізь цей мерехтливий лабіринт, можна вийти до підніжжя скель, де ховається вхід у гори.",
-      top: 60,
-      left: 36
+      x: 36,
+      y: 60,
+      url: ""
     },
     {
       type: "info",
       label: "?",
       title: "Локація 3: Залізна Цитадель",
       description: "Високі кам’яні піки праворуч пронизані металевими конструкціями, кабелями та неоновими розломами, ніби сама порода стала частиною гігантської серверної стійки. Головна стежка з лісу веде прямо до масивних дверей-входу, які слугують суворим файрволом між природою та закритим гірським контуром. Усередині скель, за переказами, приховані давні ключі доступу та складні умови, без яких не відкрити наступний етап. Вийти з цього кам’яного лабіринту можна лише через спеціальні двері-вихід, що ведуть у бік води. Якщо спробувати обійти шлюз, система миттєво блокує маршрут, змушуючи гравця шукати правильний ключ.",
-      top: 76,
-      left: 76
+      x: 76,
+      y: 76,
+      url: ""
     },
     {
       type: "info",
       label: "?",
       title: "Локація 4: Гідро-Дата Каскад",
       description: "Пройшовши крізь двері-вихід гірського шлюзу, мандрівник потрапляє до бурхливої річки, що стрімко несе свої води у верхньому правому куті карти. Над потоком здіймається масивний міст, а вздовж берегів працюють греблі, труби та енергетичні станції, перетворюючи силу течії на чисту енергію. Легенда розповідає, що вода тут тече не хаотично, а впорядкованими потоками інформації, де кожен сплеск — це переданий сигнал. Спуститися до річки без виходу з гір неможливо, тож біля води завжди відчувається напруга переходу на новий рівень.",
-      top: 34,
-      left: 74
+      x: 74,
+      y: 34,
+      url: ""
     },
     {
       type: "info",
       label: "?",
       title: "Локація 5: Горизонт Порожнечі",
       description: "У верхньому лівому куті карта розриває звичні межі й відкриває безмежний космос із галактиками, сузір’ями, астероїдами та орбітальними станціями. Ґрунтова стежка не обривається на краю обриву, а переходить у сяючий зоряний шлях, що веде до мерехтливого порталу. За легендою, це місце створене для тих, хто довів свою логіку на всіх попередніх етапах і готовий вийти за межі локальної системи. Дістатися цього порталу — означає успішно завершити весь маршрут картою.",
-      top: 32,
-      left: 16
+      x: 16,
+      y: 32,
+      url: ""
     },
-
-    // --- ПОЇНТИ-ЗАВДАННЯ (відкривають зовнішні посилання) ---
     {
       type: "task",
       label: "1",
       title: "Завдання 1: Зелений Квантовий Буфер",
-      top: 78,
-      left: 20,
-      url: "https://www.menti.com/alwgvoxoy2n4"
+      x: 20,
+      y: 78,
+      url: "https://www.menti.com/alwgvoxoy2n4",
+      description: ""
     },
     {
       type: "task",
       label: "2",
       title: "Завдання 2: Кібер-Діброва",
-      top: 52,
-      left: 45,
-      url: "https://wordwall.net/uk/resource/125872164"
+      x: 45,
+      y: 52,
+      url: "https://wordwall.net/uk/resource/125872164",
+      description: ""
     },
     {
       type: "task",
       label: "3",
       title: "Завдання 3: Залізна Цитадель",
-      top: 68,
-      left: 82,
-      url: "https://learningapps.org/watch?v=pcrw567mt26"
+      x: 82,
+      y: 68,
+      url: "https://learningapps.org/watch?v=pcrw567mt26",
+      description: ""
     },
     {
       type: "task",
       label: "4",
       title: "Завдання 4: Гідро-Дата Каскад",
-      top: 26,
-      left: 68,
-      url: "https://wordwall.net/uk/resource/125873198"
+      x: 68,
+      y: 26,
+      url: "https://wordwall.net/uk/resource/125873198",
+      description: ""
     },
     {
       type: "task",
       label: "5",
       title: "Завдання 5: Горизонт Порожнечі",
-      top: 24,
-      left: 22,
-      url: "https://www.flippity.net/v2/vg.php?k=e/2PACX-1vTXcHWTNlodoBnXs1ao8v7Sp80dvHe0LsThY1iotjKUwDwVsQKbG-ZdgZk57ZNqHrOfB1xIyXq6pQWL"
+      x: 22,
+      y: 24,
+      url: "https://www.flippity.net/v2/vg.php?k=e/2PACX-1vTXcHWTNlodoBnXs1ao8v7Sp80dvHe0LsThY1iotjKUwDwVsQKbG-ZdgZk57ZNqHrOfB1xIyXq6pQWL",
+      description: ""
     }
   ];
 
@@ -598,10 +695,13 @@
 
   const wrapper = document.getElementById('mapWrapper');
   const container = document.getElementById('mapContainer');
+  const mapImg = document.getElementById('mapImg');
   const modal = document.getElementById('infoModal');
   const modalBox = document.getElementById('modalBox');
   const modalTitle = document.getElementById('modalTitle');
   const modalText = document.getElementById('modalText');
+  const taskIframe = document.getElementById('taskIframe');
+  const externalLinkBtn = document.getElementById('externalLinkBtn');
   const gameoverActions = document.getElementById('gameoverActions');
   const closeModalBtn = document.getElementById('closeModalBtn');
   const resetLivesBtn = document.getElementById('resetLivesBtn');
@@ -613,7 +713,202 @@
   const livesHud = document.getElementById('livesHud');
   const heartEls = Array.from(document.querySelectorAll('#livesHearts .heart'));
 
-  // Оновлення візуального стану сердечок
+  function closeModal() {
+    modal.classList.remove('active');
+    modalBox.classList.remove('iframe-mode', 'gameover-box');
+    gameoverActions.style.display = "none";
+    // Очищаємо src, щоб зупинити звук/відео/активність усередині iframe після закриття
+    taskIframe.src = "";
+  }
+
+  function openInfoModal(title, description) {
+    taskIframe.src = "";
+    modalBox.classList.remove('iframe-mode', 'gameover-box');
+    gameoverActions.style.display = "none";
+    modalTitle.textContent = title;
+    modalText.textContent = description;
+    modal.classList.add('active');
+  }
+
+  function openTaskIframeModal(title, url) {
+    modalBox.classList.remove('gameover-box');
+    modalBox.classList.add('iframe-mode');
+    gameoverActions.style.display = "none";
+    modalTitle.textContent = title;
+    externalLinkBtn.href = url || "#";
+    taskIframe.src = url || "";
+    modal.classList.add('active');
+  }
+
+  function parseCSV(text) {
+    const rows = [];
+    let row = [];
+    let current = "";
+    let inQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i];
+      const next = text[i + 1];
+
+      if (inQuotes) {
+        if (char === '"' && next === '"') {
+          current += '"';
+          i++;
+        } else if (char === '"') {
+          inQuotes = false;
+        } else {
+          current += char;
+        }
+      } else {
+        if (char === '"') {
+          inQuotes = true;
+        } else if (char === ',') {
+          row.push(current.trim());
+          current = "";
+        } else if (char === '\r' && next === '\n') {
+          row.push(current.trim());
+          rows.push(row);
+          row = [];
+          current = "";
+          i++;
+        } else if (char === '\n' || char === '\r') {
+          row.push(current.trim());
+          rows.push(row);
+          row = [];
+          current = "";
+        } else {
+          current += char;
+        }
+      }
+    }
+    if (current.length > 0 || row.length > 0) {
+      row.push(current.trim());
+      rows.push(row);
+    }
+    return rows.filter(r => r.some(cell => cell !== ""));
+  }
+
+  function csvToPoints(csvText) {
+    const rows = parseCSV(csvText);
+    if (rows.length < 2) return null;
+
+    const headers = rows[0].map(h => h.toLowerCase().trim());
+    const idx = {
+      type: headers.indexOf('type'),
+      label: headers.indexOf('label'),
+      title: headers.indexOf('title'),
+      x: headers.indexOf('x'),
+      y: headers.indexOf('y'),
+      url: headers.indexOf('url'),
+      description: headers.indexOf('description')
+    };
+
+    const parsed = [];
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      const xVal = parseFloat(r[idx.x]);
+      const yVal = parseFloat(r[idx.y]);
+      if (isNaN(xVal) || isNaN(yVal)) continue;
+
+      parsed.push({
+        type: (r[idx.type] || 'task').toLowerCase(),
+        label: r[idx.label] || (parsed.length + 1).toString(),
+        title: r[idx.title] || 'Локація',
+        x: xVal,
+        y: yVal,
+        url: r[idx.url] || '#',
+        description: r[idx.description] || ''
+      });
+    }
+    return parsed.length > 0 ? parsed : null;
+  }
+
+  function csvToMapUrl(csvText) {
+    const rows = parseCSV(csvText);
+    if (rows.length === 0) return null;
+
+    for (const r of rows) {
+      if (r[0] && r[0].toLowerCase() === 'map_url' && r[1]) {
+        return r[1];
+      }
+    }
+    if (rows[0][1] && rows[0][1].startsWith('http')) {
+      return rows[0][1];
+    }
+    return null;
+  }
+
+  function renderMap(imageUrl, points) {
+    if (imageUrl && mapImg.src !== imageUrl) {
+      mapImg.src = imageUrl;
+    }
+
+    container.querySelectorAll('.map-point').forEach(el => el.remove());
+
+    points.forEach(point => {
+      if (point.type === "info") {
+        const btn = document.createElement('button');
+        btn.type = "button";
+        btn.className = "map-point point-info";
+        btn.style.top = point.y + "%";
+        btn.style.left = point.x + "%";
+        btn.innerHTML = `${point.label}<span class="tooltip">Легенда локації</span>`;
+
+        btn.addEventListener('click', () => {
+          btn.classList.add('visited');
+          openInfoModal(point.title, point.description);
+        });
+
+        container.appendChild(btn);
+      } else {
+        const btn = document.createElement('button');
+        btn.type = "button";
+        btn.className = "map-point point-task";
+        btn.style.top = point.y + "%";
+        btn.style.left = point.x + "%";
+        btn.innerHTML = `${point.label}<span class="tooltip">${point.title}</span>`;
+
+        btn.addEventListener('click', () => {
+          btn.classList.add('visited');
+          openTaskIframeModal(point.title, point.url);
+        });
+
+        container.appendChild(btn);
+      }
+    });
+  }
+
+  async function loadDataFromSheets() {
+    let activeMapUrl = DEFAULT_MAP_URL;
+    let activePoints = DEFAULT_POINTS;
+
+    renderMap(activeMapUrl, activePoints);
+
+    try {
+      if (MAP_CSV_URL) {
+        const resMap = await fetch(MAP_CSV_URL, { cache: "no-store" });
+        if (resMap.ok) {
+          const mapCsv = await resMap.text();
+          const loadedUrl = csvToMapUrl(mapCsv);
+          if (loadedUrl) activeMapUrl = loadedUrl;
+        }
+      }
+
+      if (POINTS_CSV_URL) {
+        const resPoints = await fetch(POINTS_CSV_URL, { cache: "no-store" });
+        if (resPoints.ok) {
+          const pointsCsv = await resPoints.text();
+          const loadedPoints = csvToPoints(pointsCsv);
+          if (loadedPoints) activePoints = loadedPoints;
+        }
+      }
+
+      renderMap(activeMapUrl, activePoints);
+    } catch (err) {
+      console.warn("Не вдалося завантажити дані з таблиці, використано резервні дані:", err);
+    }
+  }
+
   function renderLives() {
     heartEls.forEach((el, index) => {
       if (index < lives) {
@@ -624,8 +919,9 @@
     });
   }
 
-  // Показ вікна завершення життів
   function showGameOverModal() {
+    taskIframe.src = "";
+    modalBox.classList.remove('iframe-mode');
     modalBox.classList.add('gameover-box');
     modalTitle.textContent = "Усі життя вичерпано!";
     modalText.textContent = "Ви перемикалися на інші вкладки 5 разів. Зверніться до вчителя або натисніть кнопку нижче, щоб відновити спроби.";
@@ -633,14 +929,13 @@
     modal.classList.add('active');
   }
 
-  // Відстеження переходу в іншу вкладку
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && lives > 0) {
       lives--;
       renderLives();
 
       livesHud.classList.remove('damage');
-      void livesHud.offsetWidth; // перезапуск анімації
+      void livesHud.offsetWidth;
       livesHud.classList.add('damage');
 
       if (lives === 0) {
@@ -649,54 +944,12 @@
     }
   });
 
-  // Скидання життів
   resetLivesBtn.addEventListener('click', () => {
     lives = MAX_LIVES;
     renderLives();
-    modal.classList.remove('active');
-    modalBox.classList.remove('gameover-box');
-    gameoverActions.style.display = "none";
+    closeModal();
   });
 
-  // Генерація точок
-  pointsData.forEach(point => {
-    if (point.type === "info") {
-      const btn = document.createElement('button');
-      btn.type = "button";
-      btn.className = "map-point point-info";
-      btn.style.top = point.top + "%";
-      btn.style.left = point.left + "%";
-      btn.innerHTML = `${point.label}<span class="tooltip">Легенда локації</span>`;
-
-      btn.addEventListener('click', () => {
-        btn.classList.add('visited');
-        modalBox.classList.remove('gameover-box');
-        gameoverActions.style.display = "none";
-        modalTitle.textContent = point.title;
-        modalText.textContent = point.description;
-        modal.classList.add('active');
-      });
-
-      container.appendChild(btn);
-    } else {
-      const link = document.createElement('a');
-      link.href = point.url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.className = "map-point point-task";
-      link.style.top = point.top + "%";
-      link.style.left = point.left + "%";
-      link.innerHTML = `${point.label}<span class="tooltip">${point.title}</span>`;
-
-      link.addEventListener('click', () => {
-        link.classList.add('visited');
-      });
-
-      container.appendChild(link);
-    }
-  });
-
-  // Логіка кнопки "На весь екран"
   function updateFullscreenUI(isFull) {
     if (isFull) {
       fsIcon.textContent = "✕";
@@ -751,24 +1004,24 @@
     orientationLock.classList.add('bypassed');
   });
 
-  // Закриття модального вікна
-  closeModalBtn.addEventListener('click', () => modal.classList.remove('active'));
+  closeModalBtn.addEventListener('click', closeModal);
   modal.addEventListener('click', (e) => {
-    if (e.target === modal) modal.classList.remove('active');
+    if (e.target === modal) closeModal();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') modal.classList.remove('active');
+    if (e.key === 'Escape') closeModal();
   });
 
-  // Підбір координат по Alt + Клік
-  document.getElementById('mapImg').addEventListener('click', function(e) {
+  mapImg.addEventListener('click', function(e) {
     if (e.altKey) {
       const rect = this.getBoundingClientRect();
       const xPercent = (((e.clientX - rect.left) / rect.width) * 100).toFixed(1);
       const yPercent = (((e.clientY - rect.top) / rect.height) * 100).toFixed(1);
-      alert(`Координати:\ntop: ${yPercent},\nleft: ${xPercent}`);
+      alert(`Координати:\nx (left): ${xPercent},\ny (top): ${yPercent}`);
     }
   });
+
+  loadDataFromSheets();
 </script>
 
 </body>
