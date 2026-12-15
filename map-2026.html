@@ -264,7 +264,6 @@
     transition: all 0.25s ease;
   }
 
-  /* Зникнення точки після натискання */
   .map-point.visited {
     opacity: 0 !important;
     transform: translate(-50%, -50%) scale(0) !important;
@@ -367,7 +366,6 @@
     animation: fadeIn 0.2s ease-out;
   }
 
-  /* Розширене вікно для завдання з iframe */
   .modal-box.iframe-mode {
     max-width: 960px;
     width: 94%;
@@ -389,7 +387,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 10px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.14);
     padding-bottom: 10px;
     margin-bottom: 12px;
@@ -398,7 +397,7 @@
 
   .modal-title {
     color: #ff79c6;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: bold;
     letter-spacing: 0.4px;
     text-transform: uppercase;
@@ -411,7 +410,26 @@
   .modal-controls {
     display: flex;
     align-items: center;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .shot-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid #a855f7;
+    color: #e9d5ff;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: 0.2s;
+  }
+
+  .shot-btn:hover {
+    background: #a855f7;
+    color: #ffffff;
   }
 
   .external-link-btn {
@@ -529,6 +547,7 @@
     .modal-box.iframe-mode { width: 98%; height: 88vh; padding: 12px; }
     .modal-title { font-size: 13px; }
     .modal-text { font-size: 13px; max-height: 60vh; }
+    .shot-btn { font-size: 11px; padding: 4px 7px; }
   }
 </style>
 </head>
@@ -574,6 +593,12 @@
       <div class="modal-header">
         <div class="modal-title" id="modalTitle">Назва локації</div>
         <div class="modal-controls">
+          <button type="button" class="shot-btn" id="copyShotBtn" title="Скопіювати скриншот у буфер обміну">
+            📋 У буфер
+          </button>
+          <button type="button" class="shot-btn" id="saveShotBtn" title="Завантажити скриншот на ПК">
+            💾 На ПК
+          </button>
           <a href="#" target="_blank" rel="noopener noreferrer" class="external-link-btn" id="externalLinkBtn" title="Відкрити у новій вкладці">
             У новій вкладці ↗
           </a>
@@ -582,7 +607,7 @@
       </div>
       <div class="modal-text" id="modalText"></div>
       <div class="task-iframe-wrap">
-        <iframe src="" class="task-iframe" id="taskIframe" allow="fullscreen" loading="lazy"></iframe>
+        <iframe src="" class="task-iframe" id="taskIframe" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="lazy"></iframe>
       </div>
       <div id="gameoverActions" style="display: none;">
         <button type="button" class="reset-lives-btn" id="resetLivesBtn">Відновити 5 життів</button>
@@ -594,6 +619,7 @@
 <script>
   const MAP_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS2agmjo5hLCtidUHoaufuu_fdNpiI1A-72NZ-5xkFwrTtAjglJTidNBwHWF5wOCQuaQ3NrlgX84MFz/pub?gid=0&single=true&output=csv";
   const POINTS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS2agmjo5hLCtidUHoaufuu_fdNpiI1A-72NZ-5xkFwrTtAjglJTidNBwHWF5wOCQuaQ3NrlgX84MFz/pub?gid=621859964&single=true&output=csv";
+
 
   const DEFAULT_MAP_URL = "https://lh3.googleusercontent.com/d/18Otyhz_2FVJoackPY4wFiCm29DS7wzsx";
 
@@ -702,6 +728,8 @@
   const modalText = document.getElementById('modalText');
   const taskIframe = document.getElementById('taskIframe');
   const externalLinkBtn = document.getElementById('externalLinkBtn');
+  const copyShotBtn = document.getElementById('copyShotBtn');
+  const saveShotBtn = document.getElementById('saveShotBtn');
   const gameoverActions = document.getElementById('gameoverActions');
   const closeModalBtn = document.getElementById('closeModalBtn');
   const resetLivesBtn = document.getElementById('resetLivesBtn');
@@ -717,7 +745,6 @@
     modal.classList.remove('active');
     modalBox.classList.remove('iframe-mode', 'gameover-box');
     gameoverActions.style.display = "none";
-    // Очищаємо src, щоб зупинити звук/відео/активність усередині iframe після закриття
     taskIframe.src = "";
   }
 
@@ -739,6 +766,124 @@
     taskIframe.src = url || "";
     modal.classList.add('active');
   }
+
+  // Малювання тексту на Canvas із переносом рядків
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+    const words = text.split(/\s+/);
+    let line = "";
+    let currentY = y;
+
+    for (let i = 0; i < words.length; i++) {
+      const testLine = line ? line + " " + words[i] : words[i];
+      const metrics = ctx.measureText(testLine);
+      if (metrics.width > maxWidth && line) {
+        ctx.fillText(line, x, currentY);
+        line = words[i];
+        currentY += lineHeight;
+      } else {
+        line = testLine;
+      }
+    }
+    if (line) {
+      ctx.fillText(line, x, currentY);
+    }
+  }
+
+  // Генерація PNG-blob для текстового модального вікна або захоплення екрана через getDisplayMedia для iframe
+  async function captureModalBlob() {
+    const isIframe = modalBox.classList.contains('iframe-mode');
+
+    if (!isIframe) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 900;
+      canvas.height = 540;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = "#0d1117";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "#ff007f";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+
+      ctx.fillStyle = "#ff79c6";
+      ctx.font = "bold 26px 'Segoe UI', sans-serif";
+      ctx.fillText(modalTitle.textContent || "Локація", 50, 75);
+
+      ctx.fillStyle = "#e5e7eb";
+      ctx.font = "20px 'Segoe UI', sans-serif";
+      wrapText(ctx, modalText.textContent || "", 50, 125, canvas.width - 100, 32);
+
+      return await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    }
+
+    // Для iframe/екрана використовуємо стандартне захоплення екрана браузера
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+      throw new Error("Захоплення екрана не підтримується цим браузером.");
+    }
+
+    const stream = await navigator.mediaDevices.getDisplayMedia({
+      video: { frameRate: 1 },
+      audio: false
+    });
+
+    try {
+      const track = stream.getVideoTracks()[0];
+      const video = document.createElement('video');
+      video.srcObject = stream;
+      video.muted = true;
+      await video.play();
+
+      // Невелика затримка, щоб кадр точно промалювався
+      await new Promise(r => setTimeout(r, 150));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth || 1280;
+      canvas.height = video.videoHeight || 720;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      track.stop();
+      return await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    } catch (err) {
+      stream.getTracks().forEach(t => t.stop());
+      throw err;
+    }
+  }
+
+  copyShotBtn.addEventListener('click', async () => {
+    try {
+      const blob = await captureModalBlob();
+      if (!blob || !navigator.clipboard || !window.ClipboardItem) {
+        alert("Копіювання зображень у буфер обміну не підтримується у цьому контексті.");
+        return;
+      }
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      const prev = copyShotBtn.textContent;
+      copyShotBtn.textContent = "✅ Скопійовано";
+      setTimeout(() => { copyShotBtn.textContent = prev; }, 1500);
+    } catch (err) {
+      alert("Не вдалося скопіювати скриншот: " + (err && err.message ? err.message : "скасовано або заблоковано браузером."));
+    }
+  });
+
+  saveShotBtn.addEventListener('click', async () => {
+    try {
+      const blob = await captureModalBlob();
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeTitle = (modalTitle.textContent || "screenshot").replace(/[^a-zA-Zа-яА-ЯіІїЇєЄ0-9_-]+/g, "_");
+      a.href = url;
+      a.download = `${safeTitle}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      alert("Не вдалося зберегти скриншот: " + (err && err.message ? err.message : "скасовано або заблоковано браузером."));
+    }
+  });
 
   function parseCSV(text) {
     const rows = [];
