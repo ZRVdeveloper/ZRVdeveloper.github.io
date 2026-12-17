@@ -77,12 +77,20 @@
     user-select: none;
   }
 
-  /* Лічильник життів у верхньому лівому куті */
-  .lives-hud {
+  /* Верхня панель HUD: лічильник життів + поточний клас/урок */
+  .top-left-hud {
     position: absolute;
     top: 12px;
     left: 12px;
     z-index: 30;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    user-select: none;
+  }
+
+  .lives-hud {
     background: rgba(10, 14, 23, 0.9);
     border: 1.5px solid #ff007f;
     border-radius: 8px;
@@ -91,7 +99,6 @@
     align-items: center;
     gap: 8px;
     box-shadow: 0 0 14px rgba(255, 0, 127, 0.35);
-    user-select: none;
   }
 
   .lives-label {
@@ -132,6 +139,24 @@
     40% { transform: translateX(6px); }
     60% { transform: translateX(-4px); }
     80% { transform: translateX(4px); }
+  }
+
+  .lesson-badge-btn {
+    background: rgba(10, 14, 23, 0.9);
+    border: 1.5px solid #00ff88;
+    color: #00ff88;
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(0, 255, 136, 0.25);
+    transition: 0.2s;
+  }
+
+  .lesson-badge-btn:hover {
+    background: #00ff88;
+    color: #0d1117;
   }
 
   /* Кнопка повного екрана у правому верхньому куті */
@@ -264,7 +289,6 @@
     transition: all 0.25s ease;
   }
 
-  /* Зникнення одноразових точок після натискання */
   .map-point.visited {
     opacity: 0 !important;
     transform: translate(-50%, -50%) scale(0) !important;
@@ -272,7 +296,6 @@
     animation: none !important;
   }
 
-  /* Поїнт-завдання (бірюзовий неон, зникає після кліку) */
   .point-task {
     border: 2px solid #00f0ff;
     color: #00f0ff;
@@ -289,7 +312,6 @@
     z-index: 20;
   }
 
-  /* Інфо-поїнт з легендою (рожево-фіолетовий неон, зникає після кліку) */
   .point-info {
     width: 30px;
     height: 30px;
@@ -307,7 +329,6 @@
     z-index: 20;
   }
 
-  /* Постійний поїнт (зелений неон, НЕ зникає після кліку) */
   .point-persistent {
     border: 2px solid #00ff88;
     color: #00ff88;
@@ -393,6 +414,12 @@
     animation: fadeIn 0.2s ease-out;
   }
 
+  .modal-box.setup-mode {
+    max-width: 440px;
+    border-color: #00f0ff;
+    box-shadow: 0 0 35px rgba(0, 240, 255, 0.35);
+  }
+
   .modal-box.iframe-mode {
     max-width: 960px;
     width: 94%;
@@ -423,7 +450,7 @@
     gap: 10px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.14);
     padding-bottom: 10px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
     flex-shrink: 0;
   }
 
@@ -435,7 +462,8 @@
     text-transform: uppercase;
   }
 
-  .modal-box.iframe-mode .modal-title {
+  .modal-box.iframe-mode .modal-title,
+  .modal-box.setup-mode .modal-title {
     color: #00f0ff;
   }
 
@@ -523,6 +551,69 @@
     padding-right: 6px;
   }
 
+  /* Форма вибору класу та уроку */
+  .setup-body {
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .modal-box.setup-mode .setup-body {
+    display: flex;
+  }
+
+  .modal-box.setup-mode .modal-text,
+  .modal-box.setup-mode .task-iframe-wrap,
+  .modal-box.setup-mode #copyShotBtn,
+  .modal-box.setup-mode #saveShotBtn,
+  .modal-box.setup-mode .external-link-btn {
+    display: none !important;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #9ca3af;
+  }
+
+  .field-select {
+    background: #0b0f19;
+    color: #e5e7eb;
+    border: 1.5px solid rgba(0, 240, 255, 0.45);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .field-select:focus {
+    border-color: #00f0ff;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+  }
+
+  .start-lesson-btn {
+    margin-top: 4px;
+    background: #00f0ff;
+    color: #0d1117;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .start-lesson-btn:hover {
+    background: #66f7ff;
+  }
+
   .task-iframe-wrap {
     display: none;
     flex: 1;
@@ -575,9 +666,11 @@
   @media (max-width: 750px) {
     .map-point { width: 26px; height: 26px; font-size: 12px; }
     .point-info { width: 24px; height: 24px; }
-    .lives-hud { padding: 5px 8px; gap: 5px; top: 8px; left: 8px; }
+    .top-left-hud { top: 8px; left: 8px; gap: 5px; }
+    .lives-hud { padding: 5px 8px; gap: 5px; }
     .lives-label { font-size: 10px; }
     .lives-hearts { font-size: 13px; gap: 2px; }
+    .lesson-badge-btn { padding: 5px 8px; font-size: 11px; }
     .fullscreen-btn { padding: 5px 9px; font-size: 11px; top: 8px; right: 8px; }
     .modal-box { padding: 16px; }
     .modal-box.iframe-mode { width: 98%; height: 88vh; padding: 12px; }
@@ -590,16 +683,21 @@
 <body>
 
 <div class="map-wrapper" id="mapWrapper">
-  <!-- Лічильник життів зверху зліва -->
-  <div class="lives-hud" id="livesHud" title="Кількість життів (1 перехід на іншу вкладку = -1 життя)">
-    <span class="lives-label">Життя:</span>
-    <div class="lives-hearts" id="livesHearts">
-      <span class="heart">❤️</span>
-      <span class="heart">❤️</span>
-      <span class="heart">❤️</span>
-      <span class="heart">❤️</span>
-      <span class="heart">❤️</span>
+  <!-- Верхня панель зліва -->
+  <div class="top-left-hud">
+    <div class="lives-hud" id="livesHud" title="Кількість життів (1 перехід на іншу вкладку = -1 життя)">
+      <span class="lives-label">Життя:</span>
+      <div class="lives-hearts" id="livesHearts">
+        <span class="heart">❤️</span>
+        <span class="heart">❤️</span>
+        <span class="heart">❤️</span>
+        <span class="heart">❤️</span>
+        <span class="heart">❤️</span>
+      </div>
     </div>
+    <button type="button" class="lesson-badge-btn" id="changeLessonBtn" title="Обрати інший клас або урок">
+      Клас / Урок: —
+    </button>
   </div>
 
   <!-- Кнопка переходу у повний екран зверху справа -->
@@ -623,7 +721,7 @@
     <img src="https://lh3.googleusercontent.com/d/18Otyhz_2FVJoackPY4wFiCm29DS7wzsx" alt="Інтерактивна карта" class="map-image" id="mapImg">
   </div>
 
-  <!-- Модальне вікно для легенд та завдань (iframe) -->
+  <!-- Універсальне модальне вікно -->
   <div class="modal-overlay" id="infoModal">
     <div class="modal-box" id="modalBox">
       <div class="modal-header">
@@ -641,6 +739,20 @@
           <button type="button" class="modal-close" id="closeModalBtn" title="Закрити">&times;</button>
         </div>
       </div>
+
+      <!-- Форма вибору класу та уроку -->
+      <div class="setup-body" id="setupBody">
+        <div class="field-group">
+          <label for="classSelect" class="field-label">Оберіть клас:</label>
+          <select id="classSelect" class="field-select"></select>
+        </div>
+        <div class="field-group">
+          <label for="lessonSelect" class="field-label">Оберіть урок:</label>
+          <select id="lessonSelect" class="field-select"></select>
+        </div>
+        <button type="button" class="start-lesson-btn" id="startLessonBtn">Почати урок</button>
+      </div>
+
       <div class="modal-text" id="modalText"></div>
       <div class="task-iframe-wrap">
         <iframe src="" class="task-iframe" id="taskIframe" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="lazy"></iframe>
@@ -653,14 +765,16 @@
 </div>
 
 <script>
-  const MAP_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS2agmjo5hLCtidUHoaufuu_fdNpiI1A-72NZ-5xkFwrTtAjglJTidNBwHWF5wOCQuaQ3NrlgX84MFz/pub?gid=0&single=true&output=csv";
-  const POINTS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS2agmjo5hLCtidUHoaufuu_fdNpiI1A-72NZ-5xkFwrTtAjglJTidNBwHWF5wOCQuaQ3NrlgX84MFz/pub?gid=621859964&single=true&output=csv";
-
+  const MAP_CSV_URL = "";
+  const POINTS_CSV_URL = "";
 
   const DEFAULT_MAP_URL = "https://lh3.googleusercontent.com/d/18Otyhz_2FVJoackPY4wFiCm29DS7wzsx";
 
+  // У кожному об'єкті додано class та lesson (можна вказувати конкретний клас/урок або "all" / "" для всіх)
   const DEFAULT_POINTS = [
     {
+      class: "8",
+      lesson: "1",
       type: "info",
       label: "?",
       title: "Локація 1: Зелений Квантовий Буфер",
@@ -670,6 +784,8 @@
       url: ""
     },
     {
+      class: "8",
+      lesson: "1",
       type: "info",
       label: "?",
       title: "Локація 2: Кібер-Діброва",
@@ -679,6 +795,8 @@
       url: ""
     },
     {
+      class: "8",
+      lesson: "1",
       type: "info",
       label: "?",
       title: "Локація 3: Залізна Цитадель",
@@ -688,6 +806,8 @@
       url: ""
     },
     {
+      class: "8",
+      lesson: "1",
       type: "info",
       label: "?",
       title: "Локація 4: Гідро-Дата Каскад",
@@ -697,6 +817,8 @@
       url: ""
     },
     {
+      class: "8",
+      lesson: "1",
       type: "info",
       label: "?",
       title: "Локація 5: Горизонт Порожнечі",
@@ -706,6 +828,8 @@
       url: ""
     },
     {
+      class: "8",
+      lesson: "1",
       type: "task",
       label: "1",
       title: "Завдання 1: Зелений Квантовий Буфер",
@@ -715,6 +839,8 @@
       description: ""
     },
     {
+      class: "8",
+      lesson: "1",
       type: "task",
       label: "2",
       title: "Завдання 2: Кібер-Діброва",
@@ -724,6 +850,8 @@
       description: ""
     },
     {
+      class: "8",
+      lesson: "1",
       type: "task",
       label: "3",
       title: "Завдання 3: Залізна Цитадель",
@@ -733,6 +861,8 @@
       description: ""
     },
     {
+      class: "8",
+      lesson: "1",
       type: "task",
       label: "4",
       title: "Завдання 4: Гідро-Дата Каскад",
@@ -742,6 +872,8 @@
       description: ""
     },
     {
+      class: "8",
+      lesson: "1",
       type: "task",
       label: "5",
       title: "Завдання 5: Горизонт Порожнечі",
@@ -750,13 +882,27 @@
       url: "https://www.flippity.net/v2/vg.php?k=e/2PACX-1vTXcHWTNlodoBnXs1ao8v7Sp80dvHe0LsThY1iotjKUwDwVsQKbG-ZdgZk57ZNqHrOfB1xIyXq6pQWL",
       description: ""
     },
-    // Приклад постійної зеленої точки (не зникає після натискання)
+    // Приклад завдання для іншого уроку цього ж класу
     {
+      class: "8",
+      lesson: "2",
+      type: "task",
+      label: "1",
+      title: "Урок 2 — Завдання 1",
+      x: 35,
+      y: 70,
+      url: "https://wordwall.net/uk/resource/125872164",
+      description: ""
+    },
+    // Постійна зелена точка для всіх класів і уроків
+    {
+      class: "all",
+      lesson: "all",
       type: "persistent",
       label: "★",
       title: "Дошка результатів команд",
-      x: 90,
-      y: 90,
+      x: 50,
+      y: 15,
       url: "https://www.flippity.net/v2/vg.php?k=e/2PACX-1vTXcHWTNlodoBnXs1ao8v7Sp80dvHe0LsThY1iotjKUwDwVsQKbG-ZdgZk57ZNqHrOfB1xIyXq6pQWL",
       description: ""
     }
@@ -764,6 +910,11 @@
 
   const MAX_LIVES = 5;
   let lives = MAX_LIVES;
+
+  let allPoints = DEFAULT_POINTS;
+  let selectedClass = "";
+  let selectedLesson = "";
+  let isSetupRequired = true;
 
   const wrapper = document.getElementById('mapWrapper');
   const container = document.getElementById('mapContainer');
@@ -786,17 +937,114 @@
   const bypassOrientationBtn = document.getElementById('bypassOrientationBtn');
   const livesHud = document.getElementById('livesHud');
   const heartEls = Array.from(document.querySelectorAll('#livesHearts .heart'));
+  const changeLessonBtn = document.getElementById('changeLessonBtn');
+  const classSelect = document.getElementById('classSelect');
+  const lessonSelect = document.getElementById('lessonSelect');
+  const startLessonBtn = document.getElementById('startLessonBtn');
+
+  function isWildcard(val) {
+    const v = (val || "").toString().trim().toLowerCase();
+    return v === "" || v === "all" || v === "усі" || v === "всі" || v === "*";
+  }
+
+  function updateLessonBadge() {
+    if (!selectedClass && !selectedLesson) {
+      changeLessonBtn.textContent = "Клас / Урок: —";
+    } else {
+      changeLessonBtn.textContent = `Клас: ${selectedClass} · Урок: ${selectedLesson}`;
+    }
+  }
+
+  function populateClassAndLessonSelects(points) {
+    const classesSet = new Set();
+    points.forEach(p => {
+      const c = (p.class || "").toString().trim();
+      if (c && !isWildcard(c)) classesSet.add(c);
+    });
+
+    const classes = Array.from(classesSet);
+    if (classes.length === 0) classes.push("Усі");
+
+    const prevClass = selectedClass && classes.includes(selectedClass) ? selectedClass : classes[0];
+    classSelect.innerHTML = "";
+    classes.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c;
+      opt.textContent = c;
+      if (c === prevClass) opt.selected = true;
+      classSelect.appendChild(opt);
+    });
+
+    populateLessonsForClass(classSelect.value, points);
+  }
+
+  function populateLessonsForClass(cls, points) {
+    const lessonsSet = new Set();
+    points.forEach(p => {
+      const pClass = (p.class || "").toString().trim();
+      const pLesson = (p.lesson || "").toString().trim();
+      const classMatches = isWildcard(pClass) || isWildcard(cls) || pClass === cls;
+      if (classMatches && pLesson && !isWildcard(pLesson)) {
+        lessonsSet.add(pLesson);
+      }
+    });
+
+    const lessons = Array.from(lessonsSet);
+    if (lessons.length === 0) lessons.push("Усі");
+
+    const prevLesson = selectedLesson && lessons.includes(selectedLesson) ? selectedLesson : lessons[0];
+    lessonSelect.innerHTML = "";
+    lessons.forEach(l => {
+      const opt = document.createElement('option');
+      opt.value = l;
+      opt.textContent = l;
+      if (l === prevLesson) opt.selected = true;
+      lessonSelect.appendChild(opt);
+    });
+  }
+
+  classSelect.addEventListener('change', () => {
+    populateLessonsForClass(classSelect.value, allPoints);
+  });
+
+  function openSetupModal(forceLock = false) {
+    isSetupRequired = forceLock;
+    populateClassAndLessonSelects(allPoints);
+    taskIframe.src = "";
+    modalBox.classList.remove('iframe-mode', 'gameover-box', 'persistent-modal');
+    modalBox.classList.add('setup-mode');
+    gameoverActions.style.display = "none";
+    modalTitle.textContent = "Вибір класу та уроку";
+    modal.classList.add('active');
+  }
 
   function closeModal() {
+    if (isSetupRequired && (!selectedClass || !selectedLesson)) {
+      return;
+    }
+    isSetupRequired = false;
     modal.classList.remove('active');
-    modalBox.classList.remove('iframe-mode', 'gameover-box', 'persistent-modal');
+    modalBox.classList.remove('iframe-mode', 'gameover-box', 'persistent-modal', 'setup-mode');
     gameoverActions.style.display = "none";
     taskIframe.src = "";
   }
 
+  startLessonBtn.addEventListener('click', () => {
+    selectedClass = classSelect.value;
+    selectedLesson = lessonSelect.value;
+    isSetupRequired = false;
+    updateLessonBadge();
+    renderFilteredPoints(allPoints);
+    closeModal();
+  });
+
+  changeLessonBtn.addEventListener('click', () => {
+    openSetupModal(false);
+  });
+
   function openInfoModal(title, description) {
     taskIframe.src = "";
-    modalBox.classList.remove('iframe-mode', 'gameover-box', 'persistent-modal');
+    modalBox.classList.remove('iframe-mode', 'gameover-box', 'persistent-modal', 'setup-mode');
     gameoverActions.style.display = "none";
     modalTitle.textContent = title;
     modalText.textContent = description;
@@ -804,7 +1052,7 @@
   }
 
   function openTaskIframeModal(title, url, isPersistent = false) {
-    modalBox.classList.remove('gameover-box');
+    modalBox.classList.remove('gameover-box', 'setup-mode');
     modalBox.classList.add('iframe-mode');
     modalBox.classList.toggle('persistent-modal', isPersistent);
     gameoverActions.style.display = "none";
@@ -812,6 +1060,69 @@
     externalLinkBtn.href = url || "#";
     taskIframe.src = url || "";
     modal.classList.add('active');
+  }
+
+  function filterPointsBySelection(points) {
+    if (!selectedClass && !selectedLesson) return points;
+    return points.filter(p => {
+      const pClass = (p.class || "").toString().trim();
+      const pLesson = (p.lesson || "").toString().trim();
+
+      const classOk = isWildcard(pClass) || isWildcard(selectedClass) || pClass === selectedClass;
+      const lessonOk = isWildcard(pLesson) || isWildcard(selectedLesson) || pLesson === selectedLesson;
+
+      return classOk && lessonOk;
+    });
+  }
+
+  function renderFilteredPoints(points) {
+    container.querySelectorAll('.map-point').forEach(el => el.remove());
+    const visiblePoints = filterPointsBySelection(points);
+
+    visiblePoints.forEach(point => {
+      if (point.type === "info") {
+        const btn = document.createElement('button');
+        btn.type = "button";
+        btn.className = "map-point point-info";
+        btn.style.top = point.y + "%";
+        btn.style.left = point.x + "%";
+        btn.innerHTML = `${point.label}<span class="tooltip">Легенда локації</span>`;
+
+        btn.addEventListener('click', () => {
+          btn.classList.add('visited');
+          openInfoModal(point.title, point.description);
+        });
+
+        container.appendChild(btn);
+      } else if (point.type === "persistent") {
+        const btn = document.createElement('button');
+        btn.type = "button";
+        btn.className = "map-point point-persistent";
+        btn.style.top = point.y + "%";
+        btn.style.left = point.x + "%";
+        btn.innerHTML = `${point.label}<span class="tooltip">${point.title}</span>`;
+
+        btn.addEventListener('click', () => {
+          openTaskIframeModal(point.title, point.url, true);
+        });
+
+        container.appendChild(btn);
+      } else {
+        const btn = document.createElement('button');
+        btn.type = "button";
+        btn.className = "map-point point-task";
+        btn.style.top = point.y + "%";
+        btn.style.left = point.x + "%";
+        btn.innerHTML = `${point.label}<span class="tooltip">${point.title}</span>`;
+
+        btn.addEventListener('click', () => {
+          btn.classList.add('visited');
+          openTaskIframeModal(point.title, point.url, false);
+        });
+
+        container.appendChild(btn);
+      }
+    });
   }
 
   function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
@@ -976,19 +1287,30 @@
     return rows.filter(r => r.some(cell => cell !== ""));
   }
 
+  // Підтримка стовпців 'class' / 'клас' та 'lesson' / 'урок'
   function csvToPoints(csvText) {
     const rows = parseCSV(csvText);
     if (rows.length < 2) return null;
 
     const headers = rows[0].map(h => h.toLowerCase().trim());
+    const findCol = (...names) => {
+      for (const n of names) {
+        const idx = headers.indexOf(n);
+        if (idx !== -1) return idx;
+      }
+      return -1;
+    };
+
     const idx = {
-      type: headers.indexOf('type'),
-      label: headers.indexOf('label'),
-      title: headers.indexOf('title'),
-      x: headers.indexOf('x'),
-      y: headers.indexOf('y'),
-      url: headers.indexOf('url'),
-      description: headers.indexOf('description')
+      type: findCol('type', 'тип'),
+      label: findCol('label', 'позначка', 'мітка'),
+      title: findCol('title', 'назва'),
+      x: findCol('x'),
+      y: findCol('y'),
+      url: findCol('url', 'посилання'),
+      description: findCol('description', 'опис', 'легенда'),
+      class: findCol('class', 'клас'),
+      lesson: findCol('lesson', 'урок')
     };
 
     const parsed = [];
@@ -999,13 +1321,15 @@
       if (isNaN(xVal) || isNaN(yVal)) continue;
 
       parsed.push({
-        type: (r[idx.type] || 'task').toLowerCase(),
-        label: r[idx.label] || (parsed.length + 1).toString(),
-        title: r[idx.title] || 'Локація',
+        type: (idx.type !== -1 ? r[idx.type] : 'task').toLowerCase() || 'task',
+        label: (idx.label !== -1 ? r[idx.label] : '') || (parsed.length + 1).toString(),
+        title: (idx.title !== -1 ? r[idx.title] : '') || 'Локація',
         x: xVal,
         y: yVal,
-        url: r[idx.url] || '#',
-        description: r[idx.description] || ''
+        url: (idx.url !== -1 ? r[idx.url] : '') || '#',
+        description: idx.description !== -1 ? (r[idx.description] || '') : '',
+        class: idx.class !== -1 ? (r[idx.class] || '') : 'all',
+        lesson: idx.lesson !== -1 ? (r[idx.lesson] || '') : 'all'
       });
     }
     return parsed.length > 0 ? parsed : null;
@@ -1030,54 +1354,11 @@
     if (imageUrl && mapImg.src !== imageUrl) {
       mapImg.src = imageUrl;
     }
-
-    container.querySelectorAll('.map-point').forEach(el => el.remove());
-
-    points.forEach(point => {
-      if (point.type === "info") {
-        const btn = document.createElement('button');
-        btn.type = "button";
-        btn.className = "map-point point-info";
-        btn.style.top = point.y + "%";
-        btn.style.left = point.x + "%";
-        btn.innerHTML = `${point.label}<span class="tooltip">Легенда локації</span>`;
-
-        btn.addEventListener('click', () => {
-          btn.classList.add('visited');
-          openInfoModal(point.title, point.description);
-        });
-
-        container.appendChild(btn);
-      } else if (point.type === "persistent") {
-        const btn = document.createElement('button');
-        btn.type = "button";
-        btn.className = "map-point point-persistent";
-        btn.style.top = point.y + "%";
-        btn.style.left = point.x + "%";
-        btn.innerHTML = `${point.label}<span class="tooltip">${point.title}</span>`;
-
-        btn.addEventListener('click', () => {
-          // Не додаємо .visited — постійна кнопка залишається на карті
-          openTaskIframeModal(point.title, point.url, true);
-        });
-
-        container.appendChild(btn);
-      } else {
-        const btn = document.createElement('button');
-        btn.type = "button";
-        btn.className = "map-point point-task";
-        btn.style.top = point.y + "%";
-        btn.style.left = point.x + "%";
-        btn.innerHTML = `${point.label}<span class="tooltip">${point.title}</span>`;
-
-        btn.addEventListener('click', () => {
-          btn.classList.add('visited');
-          openTaskIframeModal(point.title, point.url, false);
-        });
-
-        container.appendChild(btn);
-      }
-    });
+    allPoints = points;
+    renderFilteredPoints(allPoints);
+    if (isSetupRequired) {
+      populateClassAndLessonSelects(allPoints);
+    }
   }
 
   async function loadDataFromSheets() {
@@ -1085,6 +1366,7 @@
     let activePoints = DEFAULT_POINTS;
 
     renderMap(activeMapUrl, activePoints);
+    openSetupModal(true);
 
     try {
       if (MAP_CSV_URL) {
@@ -1122,8 +1404,9 @@
   }
 
   function showGameOverModal() {
+    isSetupRequired = false;
     taskIframe.src = "";
-    modalBox.classList.remove('iframe-mode', 'persistent-modal');
+    modalBox.classList.remove('iframe-mode', 'persistent-modal', 'setup-mode');
     modalBox.classList.add('gameover-box');
     modalTitle.textContent = "Усі життя вичерпано!";
     modalText.textContent = "Ви перемикалися на інші вкладки 5 разів. Зверніться до вчителя або натисніть кнопку нижче, щоб відновити спроби.";
