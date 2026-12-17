@@ -765,8 +765,9 @@
 </div>
 
 <script>
-  const MAP_CSV_URL = "";    // Посилання на CSV аркуша Map (колонки: class, lesson, map_url)
-  const POINTS_CSV_URL = ""; // Посилання на CSV аркуша Points
+  const MAP_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS2agmjo5hLCtidUHoaufuu_fdNpiI1A-72NZ-5xkFwrTtAjglJTidNBwHWF5wOCQuaQ3NrlgX84MFz/pub?gid=0&single=true&output=csv";
+  const POINTS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS2agmjo5hLCtidUHoaufuu_fdNpiI1A-72NZ-5xkFwrTtAjglJTidNBwHWF5wOCQuaQ3NrlgX84MFz/pub?gid=621859964&single=true&output=csv";
+
 
   const DEFAULT_MAP_URL = "https://lh3.googleusercontent.com/d/18Otyhz_2FVJoackPY4wFiCm29DS7wzsx";
 
@@ -782,7 +783,7 @@
   // У кожному об'єкті додано class та lesson (можна вказувати конкретний клас/урок або "all" / "" для всіх)
   const DEFAULT_POINTS = [
     {
-      class: "8",
+      class: "*",
       lesson: "1",
       type: "info",
       label: "?",
@@ -793,7 +794,7 @@
       url: ""
     },
     {
-      class: "8",
+      class: "*",
       lesson: "1",
       type: "info",
       label: "?",
@@ -804,7 +805,7 @@
       url: ""
     },
     {
-      class: "8",
+      class: "*",
       lesson: "1",
       type: "info",
       label: "?",
@@ -815,7 +816,7 @@
       url: ""
     },
     {
-      class: "8",
+      class: "*",
       lesson: "1",
       type: "info",
       label: "?",
@@ -826,7 +827,7 @@
       url: ""
     },
     {
-      class: "8",
+      class: "*",
       lesson: "1",
       type: "info",
       label: "?",
@@ -837,7 +838,7 @@
       url: ""
     },
     {
-      class: "8",
+      class: "*",
       lesson: "1",
       type: "task",
       label: "1",
@@ -848,7 +849,7 @@
       description: ""
     },
     {
-      class: "8",
+      class: "*",
       lesson: "1",
       type: "task",
       label: "2",
@@ -859,7 +860,7 @@
       description: ""
     },
     {
-      class: "8",
+      class: "*",
       lesson: "1",
       type: "task",
       label: "3",
@@ -870,7 +871,7 @@
       description: ""
     },
     {
-      class: "8",
+      class: "*",
       lesson: "1",
       type: "task",
       label: "4",
@@ -881,7 +882,7 @@
       description: ""
     },
     {
-      class: "8",
+      class: "*",
       lesson: "1",
       type: "task",
       label: "5",
@@ -893,7 +894,7 @@
     },
     // Приклад завдання для іншого уроку цього ж класу
     {
-      class: "8",
+      class: "*",
       lesson: "2",
       type: "task",
       label: "1",
