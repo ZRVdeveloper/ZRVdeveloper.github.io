@@ -727,10 +727,10 @@
       <div class="modal-header">
         <div class="modal-title" id="modalTitle">Назва локації</div>
         <div class="modal-controls">
-          <button type="button" class="shot-btn" id="copyShotBtn" title="Скопіювати скриншот у буфер обміну">
+          <button type="button" class="shot-btn" id="copyShotBtn" title="Скопіювати скриншот у буфер обміну" style="display: none;">
             📋 У буфер
           </button>
-          <button type="button" class="shot-btn" id="saveShotBtn" title="Завантажити скриншот на ПК">
+          <button type="button" class="shot-btn" id="saveShotBtn" title="Завантажити скриншот на ПК" style="display: none;">
             💾 На ПК
           </button>
           <a href="#" target="_blank" rel="noopener noreferrer" class="external-link-btn" id="externalLinkBtn" title="Відкрити у новій вкладці">
@@ -1604,6 +1604,14 @@ function filterPointsBySelection(points) {
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeModal();
+  });
+
+ externalLinkBtn.addEventListener('click', () => {
+    // Даємо браузеру ініціювати перехід за href target="_blank",
+    // а модальне вікно закриваємо та очищаємо iframe.
+    setTimeout(() => {
+      closeModal();
+    }, 50);
   });
 
   mapImg.addEventListener('click', function(e) {
