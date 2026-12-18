@@ -953,10 +953,18 @@
   const lessonSelect = document.getElementById('lessonSelect');
   const startLessonBtn = document.getElementById('startLessonBtn');
 
-  function isWildcard(val) {
-    const v = (val || "").toString().trim().toLowerCase();
+
+ function norm(val) {
+    return (val || "").toString().trim().toLowerCase();
+  }
+
+ 
+function isWildcard(val) {
+    const v = norm(val);
     return v === "" || v === "all" || v === "усі" || v === "всі" || v === "*";
   }
+
+     
 
   function updateLessonBadge() {
     if (!selectedClass && !selectedLesson) {
@@ -967,42 +975,19 @@
   }
 
   // Підбір зображення карти за поточним класом та уроком
-  function getMapUrlForSelection(maps, cls, lesson) {
+ function getMapUrlForSelection(maps, cls, lesson) {
     if (!Array.isArray(maps) || maps.length === 0) return DEFAULT_MAP_URL;
+    const c = norm(cls);
+    const l = norm(lesson);
 
-    const c = (cls || "").toString().trim();
-    const l = (lesson || "").toString().trim();
-
-    // 1. Точний збіг класу та уроку
-    const exactMatch = maps.find(m =>
-      !isWildcard(m.class) && !isWildcard(m.lesson) &&
-      m.class === c && m.lesson === l && m.url
+    return (
+      maps.find(m => !isWildcard(m.class) && !isWildcard(m.lesson) && norm(m.class) === c && norm(m.lesson) === l && m.url)?.url ||
+      maps.find(m => !isWildcard(m.class) && isWildcard(m.lesson) && norm(m.class) === c && m.url)?.url ||
+      maps.find(m => isWildcard(m.class) && !isWildcard(m.lesson) && norm(m.lesson) === l && m.url)?.url ||
+      maps.find(m => isWildcard(m.class) && isWildcard(m.lesson) && m.url)?.url ||
+      maps.find(m => m.url)?.url ||
+      DEFAULT_MAP_URL
     );
-    if (exactMatch) return exactMatch.url;
-
-    // 2. Збіг класу та загального уроку
-    const classMatch = maps.find(m =>
-      !isWildcard(m.class) && isWildcard(m.lesson) &&
-      m.class === c && m.url
-    );
-    if (classMatch) return classMatch.url;
-
-    // 3. Збіг уроку та загального класу
-    const lessonMatch = maps.find(m =>
-      isWildcard(m.class) && !isWildcard(m.lesson) &&
-      m.lesson === l && m.url
-    );
-    if (lessonMatch) return lessonMatch.url;
-
-    // 4. Загальна карта для всіх класів і уроків
-    const wildcardMatch = maps.find(m =>
-      isWildcard(m.class) && isWildcard(m.lesson) && m.url
-    );
-    if (wildcardMatch) return wildcardMatch.url;
-
-    // 5. Будь-яка валідна карта або резервне посилання
-    const anyMap = maps.find(m => m.url);
-    return anyMap ? anyMap.url : DEFAULT_MAP_URL;
   }
 
   function updateMapImageForSelection() {
@@ -1136,15 +1121,16 @@
     modal.classList.add('active');
   }
 
-  function filterPointsBySelection(points) {
-    if (!selectedClass && !selectedLesson) return points;
+function filterPointsBySelection(points) {
+    const c = norm(selectedClass);
+    const l = norm(selectedLesson);
+    if (!c && !l) return points;
+
     return points.filter(p => {
-      const pClass = (p.class || "").toString().trim();
-      const pLesson = (p.lesson || "").toString().trim();
-
-      const classOk = isWildcard(pClass) || isWildcard(selectedClass) || pClass === selectedClass;
-      const lessonOk = isWildcard(pLesson) || isWildcard(selectedLesson) || pLesson === selectedLesson;
-
+      const pClass = norm(p.class);
+      const pLesson = norm(p.lesson);
+      const classOk = isWildcard(pClass) || isWildcard(c) || pClass === c;
+      const lessonOk = isWildcard(pLesson) || isWildcard(l) || pLesson === l;
       return classOk && lessonOk;
     });
   }
@@ -1471,12 +1457,12 @@
     }
   }
 
-  async function loadDataFromSheets() {
-    let activeMaps = DEFAULT_MAPS;
-    let activePoints = DEFAULT_POINTS;
 
-    renderMap(activeMaps, activePoints);
-    openSetupModal(true);
+
+ async function loadDataFromSheets() {
+    let activeMaps = [];
+    let activePoints = [];
+    let loadedFromSheet = false;
 
     try {
       if (MAP_CSV_URL) {
@@ -1484,7 +1470,7 @@
         if (resMap.ok) {
           const mapCsv = await resMap.text();
           const loadedMaps = csvToMaps(mapCsv);
-          if (loadedMaps) activeMaps = loadedMaps;
+          if (loadedMaps && loadedMaps.length) activeMaps = loadedMaps;
         }
       }
 
@@ -1493,15 +1479,28 @@
         if (resPoints.ok) {
           const pointsCsv = await resPoints.text();
           const loadedPoints = csvToPoints(pointsCsv);
-          if (loadedPoints) activePoints = loadedPoints;
+          if (loadedPoints && loadedPoints.length) {
+            activePoints = loadedPoints;
+            loadedFromSheet = true;
+          }
         }
       }
-
-      renderMap(activeMaps, activePoints);
     } catch (err) {
-      console.warn("Не вдалося завантажити дані з таблиці, використано резервні дані:", err);
+      console.warn("Помилка завантаження CSV:", err);
     }
+
+    if (!loadedFromSheet) {
+      console.warn("CSV точок не повернув рядків — використано DEFAULT_POINTS.");
+      activePoints = DEFAULT_POINTS;
+    }
+    if (!activeMaps.length) {
+      activeMaps = DEFAULT_MAPS;
+    }
+
+    renderMap(activeMaps, activePoints);
+    openSetupModal(true);
   }
+ 
 
   function renderLives() {
     heartEls.forEach((el, index) => {
@@ -1617,6 +1616,7 @@
   });
 
   loadDataFromSheets();
+ console.log(allPoints.map(p => [p.class, p.lesson, p.type, p.x, p.y]));
 </script>
 
 </body>
