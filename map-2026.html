@@ -542,6 +542,11 @@
     color: #00ff88;
   }
 
+ .modal-box.setup-mode { border-color: var(--accent-cyan); }
+  .modal-box.iframe-mode { border-color: var(--accent-cyan); }
+  .modal-box.iframe-mode.persistent-modal { border-color: var(--accent-green); }
+  .modal-box.gameover-box { border-color: #ff2a55; }
+
   .modal-controls {
     display: flex;
     align-items: center;
@@ -1095,8 +1100,11 @@ const MAP_STYLE_CLASSES = {
     return validMaps[0].url.trim() || DEFAULT_MAP_URL;
   }
 
+ 
+
+ 
  function updateMapImageForSelection() {
-    const entry = getMapEntryForSelection(allMaps, selectedClass, selectedLesson);
+    const entry = getMapUrlForSelection(allMaps, selectedClass, selectedLesson);
     const nextUrl = entry?.url || DEFAULT_MAP_URL;
     if (nextUrl && mapImg.src !== nextUrl) {
       mapImg.src = nextUrl;
