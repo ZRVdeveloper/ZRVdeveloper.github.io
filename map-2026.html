@@ -20,7 +20,10 @@
     overflow-x: hidden;
   }
 
-  /* Контейнер карти */
+ 
+/* Контейнер карти */
+  
+ 
   .map-wrapper {
     --accent-cyan: #00f0ff;
     --accent-pink: #ff007f;
@@ -75,8 +78,22 @@
     --frame-border: #5c4632;
     --frame-glow: rgba(251, 191, 36, 0.25);
   }
- 
 
+ .map-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 1400px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 0 25px rgba(0, 240, 255, 0.25);
+    border: 2px solid #1f2937;
+    background: #0d1117;
+    border-color: var(--frame-border);
+    box-shadow: 0 0 25px var(--frame-glow);
+  }
+
+
+ 
   /* Режим повного екрана */
   .map-wrapper:fullscreen,
   .map-wrapper.pseudo-fullscreen {
@@ -346,6 +363,8 @@
     color: #00f0ff;
     box-shadow: 0 0 12px #00f0ff, inset 0 0 8px rgba(0, 240, 255, 0.5);
     animation: pulse-cyan 2s infinite;
+    border-color: var(--accent-cyan); 
+    color: var(--accent-cyan);
   }
 
   .point-task:hover {
@@ -364,6 +383,8 @@
     border: 2px solid #ff007f;
     color: #ff007f;
     box-shadow: 0 0 10px #ff007f, inset 0 0 6px rgba(255, 0, 127, 0.5);
+    border-color: var(--accent-pink); 
+    color: var(--accent-pink);
   }
 
   .point-info:hover {
@@ -379,6 +400,8 @@
     color: #00ff88;
     box-shadow: 0 0 12px rgba(0, 255, 136, 0.75), inset 0 0 8px rgba(0, 255, 136, 0.45);
     animation: pulse-green 2.4s infinite;
+    border-color: var(--accent-green); 
+    color: var(--accent-green);
   }
 
   .point-persistent:hover {
@@ -457,12 +480,15 @@
     color: #e5e7eb;
     position: relative;
     animation: fadeIn 0.2s ease-out;
+    background: var(--modal-bg); 
+    border-color: var(--accent-pink);
   }
 
   .modal-box.setup-mode {
     max-width: 440px;
     border-color: #00f0ff;
     box-shadow: 0 0 35px rgba(0, 240, 255, 0.35);
+    border-color: var(--accent-cyan);
   }
 
   .modal-box.iframe-mode {
@@ -1009,6 +1035,30 @@ function isWildcard(val) {
     return v === "" || v === "all" || v === "усі" || v === "всі" || v === "*";
   }
 
+
+
+const MAP_STYLE_CLASSES = {
+    cyber: "theme-cyber",
+    neon: "theme-cyber",
+    fallout: "theme-cyber",
+    winter: "theme-winter",
+    snow: "theme-winter",
+    "winter_stem_map": "theme-winter",
+    emerald: "theme-emerald",
+    forest: "theme-emerald",
+    amber: "theme-amber",
+    classic: "theme-amber"
+  };
+
+  function applyMapStyle(styleName) {
+    const raw = norm(styleName).replace(/^theme-/, "");
+    const targetClass = MAP_STYLE_CLASSES[raw] || "theme-cyber";
+
+    wrapper.classList.remove("theme-cyber", "theme-winter", "theme-emerald", "theme-amber");
+    wrapper.classList.add(targetClass);
+  }
+
+ 
      
 
   function updateLessonBadge() {
@@ -1045,11 +1095,13 @@ function isWildcard(val) {
     return validMaps[0].url.trim() || DEFAULT_MAP_URL;
   }
 
-  function updateMapImageForSelection() {
-    const nextUrl = getMapUrlForSelection(allMaps, selectedClass, selectedLesson);
+ function updateMapImageForSelection() {
+    const entry = getMapEntryForSelection(allMaps, selectedClass, selectedLesson);
+    const nextUrl = entry?.url || DEFAULT_MAP_URL;
     if (nextUrl && mapImg.src !== nextUrl) {
       mapImg.src = nextUrl;
     }
+    applyMapStyle(entry?.style || "");
   }
 
   function populateClassAndLessonSelects(points, maps) {
@@ -1481,6 +1533,7 @@ function filterPointsBySelection(points) {
     const idxClass = findCol('class', 'клас');
     const idxLesson = findCol('lesson', 'урок');
     const idxUrl = findCol('map_url', 'url', 'посилання', 'image', 'зображення', 'value', 'значення');
+    const idxStyle = findCol('style', 'стиль', 'theme', 'тема');
 
     if (idxUrl === -1) return null;
 
@@ -1493,6 +1546,7 @@ function filterPointsBySelection(points) {
       parsed.push({
         class: idxClass !== -1 ? (r[idxClass] || 'all').trim() : 'all',
         lesson: idxLesson !== -1 ? (r[idxLesson] || 'all').trim() : 'all',
+        style: idxStyle !== -1 ? (r[idxStyle] || '').trim() : '',
         url: urlVal
       });
     }
