@@ -22,15 +22,60 @@
 
   /* Контейнер карти */
   .map-wrapper {
-    position: relative;
-    width: 100%;
-    max-width: 1400px;
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 0 25px rgba(0, 240, 255, 0.25);
-    border: 2px solid #1f2937;
-    background: #0d1117;
+    --accent-cyan: #00f0ff;
+    --accent-pink: #ff007f;
+    --accent-pink-soft: #ff79c6;
+    --accent-green: #00ff88;
+    --modal-bg: linear-gradient(145deg, #111827, #0b0f19);
+    --hud-bg: rgba(10, 14, 23, 0.9);
+    --frame-border: #1f2937;
+    --frame-glow: rgba(0, 240, 255, 0.25);
   }
+
+  /* Шаблон 1: Неон / Fallout (за замовчуванням) */
+  .map-wrapper.theme-cyber {
+    --accent-cyan: #00f0ff;
+    --accent-pink: #ff007f;
+    --accent-pink-soft: #ff79c6;
+    --accent-green: #00ff88;
+    --modal-bg: linear-gradient(145deg, #111827, #0b0f19);
+    --frame-border: #1f2937;
+    --frame-glow: rgba(0, 240, 255, 0.25);
+  }
+
+  /* Шаблон 2: Winter STEM Map (сніг, сланець, бурштин) */
+  .map-wrapper.theme-winter {
+    --accent-cyan: #7dd3fc;
+    --accent-pink: #f2b45c;
+    --accent-pink-soft: #fde68a;
+    --accent-green: #6ee7b7;
+    --modal-bg: linear-gradient(145deg, #162231, #0d1520);
+    --frame-border: #4b6584;
+    --frame-glow: rgba(125, 211, 252, 0.28);
+  }
+
+  /* Шаблон 3: Лісовий / Еко */
+  .map-wrapper.theme-emerald {
+    --accent-cyan: #34d399;
+    --accent-pink: #f59e0b;
+    --accent-pink-soft: #fcd34d;
+    --accent-green: #a3e635;
+    --modal-bg: linear-gradient(145deg, #10241c, #091410);
+    --frame-border: #1f4d3a;
+    --frame-glow: rgba(52, 211, 153, 0.25);
+  }
+
+  /* Шаблон 4: Класичний пергамент / STEM */
+  .map-wrapper.theme-amber {
+    --accent-cyan: #fbbf24;
+    --accent-pink: #fb7185;
+    --accent-pink-soft: #fda4af;
+    --accent-green: #38bdf8;
+    --modal-bg: linear-gradient(145deg, #241d16, #14100c);
+    --frame-border: #5c4632;
+    --frame-glow: rgba(251, 191, 36, 0.25);
+  }
+ 
 
   /* Режим повного екрана */
   .map-wrapper:fullscreen,
@@ -974,20 +1019,30 @@ function isWildcard(val) {
     }
   }
 
-  // Підбір зображення карти за поточним класом та уроком
- function getMapUrlForSelection(maps, cls, lesson) {
+ // Підбір зображення карти за поточним класом та уроком
+  function getMapUrlForSelection(maps, cls, lesson) {
     if (!Array.isArray(maps) || maps.length === 0) return DEFAULT_MAP_URL;
+
     const c = norm(cls);
     const l = norm(lesson);
+    const validMaps = maps.filter(m => m && typeof m.url === "string" && m.url.trim() !== "");
+    if (validMaps.length === 0) return DEFAULT_MAP_URL;
 
-    return (
-      maps.find(m => !isWildcard(m.class) && !isWildcard(m.lesson) && norm(m.class) === c && norm(m.lesson) === l && m.url)?.url ||
-      maps.find(m => !isWildcard(m.class) && isWildcard(m.lesson) && norm(m.class) === c && m.url)?.url ||
-      maps.find(m => isWildcard(m.class) && !isWildcard(m.lesson) && norm(m.lesson) === l && m.url)?.url ||
-      maps.find(m => isWildcard(m.class) && isWildcard(m.lesson) && m.url)?.url ||
-      maps.find(m => m.url)?.url ||
-      DEFAULT_MAP_URL
-    );
+    // 1. Точний збіг класу та уроку
+    const exactMatch = validMaps.find(m =>
+      !isWildcard(m.class) && !isWildcard(m.lesson) && norm(m.class) === c && norm(m.lesson) === l );
+    if (exactMatch) return exactMatch.url.trim();
+    // 2. Конкретний клас + загальний урок (* / all)
+    const classWildcardMatch = validMaps.find(m => !isWildcard(m.class) && isWildcard(m.lesson) &&  norm(m.class) === c );
+    if (classWildcardMatch) return classWildcardMatch.url.trim();
+    // 3. Загальний клас (* / all) + конкретний урок
+    const wildcardLessonMatch = validMaps.find(m =>  isWildcard(m.class) && !isWildcard(m.lesson) &&  norm(m.lesson) === l );
+    if (wildcardLessonMatch) return wildcardLessonMatch.url.trim();
+    // 4. Глобальна карта для всіх класів і уроків (* / all)
+    const globalWildcardMatch = validMaps.find(m => isWildcard(m.class) && isWildcard(m.lesson) );
+    if (globalWildcardMatch) return globalWildcardMatch.url.trim();
+    // 5. Фолбек на першу валідну карту або дефолт
+    return validMaps[0].url.trim() || DEFAULT_MAP_URL;
   }
 
   function updateMapImageForSelection() {
