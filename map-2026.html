@@ -1101,16 +1101,37 @@ const MAP_STYLE_CLASSES = {
   }
 
  
+ function getMapEntryForSelection(maps, cls, lesson) {
+  if (!Array.isArray(maps) || maps.length === 0) {
+    return { class: "all", lesson: "all", style: "", url: DEFAULT_MAP_URL };
+  }
+
+  const c = norm(cls);
+  const l = norm(lesson);
+  const validMaps = maps.filter(m => m && typeof m.url === "string" && m.url.trim() !== "");
+  if (validMaps.length === 0) {
+    return { class: "all", lesson: "all", style: "", url: DEFAULT_MAP_URL };
+  }
+
+  return (
+    validMaps.find(m => !isWildcard(m.class) && !isWildcard(m.lesson) && norm(m.class) === c && norm(m.lesson) === l) ||
+    validMaps.find(m => !isWildcard(m.class) && isWildcard(m.lesson) && norm(m.class) === c) ||
+    validMaps.find(m => isWildcard(m.class) && !isWildcard(m.lesson) && norm(m.lesson) === l) ||
+    validMaps.find(m => isWildcard(m.class) && isWildcard(m.lesson)) ||
+    validMaps[0]
+  );
+}
+
+function updateMapImageForSelection() {
+  const entry = getMapEntryForSelection(allMaps, selectedClass, selectedLesson);
+  const nextUrl = (entry && entry.url ? entry.url.trim() : "") || DEFAULT_MAP_URL;
+  if (mapImg.src !== nextUrl) {
+    mapImg.src = nextUrl;
+  }
+  applyMapStyle(entry?.style || "");
+}
 
  
- function updateMapImageForSelection() {
-    const entry = getMapUrlForSelection(allMaps, selectedClass, selectedLesson);
-    const nextUrl = entry?.url || DEFAULT_MAP_URL;
-    if (nextUrl && mapImg.src !== nextUrl) {
-      mapImg.src = nextUrl;
-    }
-    applyMapStyle(entry?.style || "");
-  }
 
   function populateClassAndLessonSelects(points, maps) {
     const classesSet = new Set();
