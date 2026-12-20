@@ -1679,9 +1679,13 @@ function filterPointsBySelection(points) {
     modal.classList.add('active');
   }
 
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden && lives > 0) {
-     
+ document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    if (snowRafId) {
+      cancelAnimationFrame(snowRafId);
+      snowRafId = null;
+    }
+    if (lives > 0) {
       lives--;
       renderLives();
 
@@ -1693,17 +1697,10 @@ function filterPointsBySelection(points) {
         showGameOverModal();
       }
     }
-   if (document.hidden) {
-    if (snowRafId) {
-      cancelAnimationFrame(snowRafId);
-      snowRafId = null;
-    }
-    if (lives > 0) { ... }
   } else if (snowEnabled && !snowRafId) {
     snowRafId = requestAnimationFrame(drawSnow);
   }
-   
-  });
+});
 
   resetLivesBtn.addEventListener('click', () => {
     lives = MAX_LIVES;
