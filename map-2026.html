@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Інтерактивна карта</title>
 <style>
   * {
     box-sizing: border-box;
@@ -20,10 +21,7 @@
     overflow-x: hidden;
   }
 
- 
-/* Контейнер карти */
-  
- 
+  /* Контейнер карти та теми */
   .map-wrapper {
     --accent-cyan: #00f0ff;
     --accent-pink: #ff007f;
@@ -33,6 +31,15 @@
     --hud-bg: rgba(10, 14, 23, 0.9);
     --frame-border: #1f2937;
     --frame-glow: rgba(0, 240, 255, 0.25);
+
+    position: relative;
+    width: 100%;
+    max-width: 1400px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #0d1117;
+    border: 2px solid var(--frame-border);
+    box-shadow: 0 0 25px var(--frame-glow);
   }
 
   /* Шаблон 1: Неон / Fallout (за замовчуванням) */
@@ -79,21 +86,6 @@
     --frame-glow: rgba(251, 191, 36, 0.25);
   }
 
- .map-wrapper {
-    position: relative;
-    width: 100%;
-    max-width: 1400px;
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 0 25px rgba(0, 240, 255, 0.25);
-    border: 2px solid #1f2937;
-    background: #0d1117;
-    border-color: var(--frame-border);
-    box-shadow: 0 0 25px var(--frame-glow);
-  }
-
-
- 
   /* Режим повного екрана */
   .map-wrapper:fullscreen,
   .map-wrapper.pseudo-fullscreen {
@@ -153,8 +145,8 @@
   }
 
   .lives-hud {
-    background: rgba(10, 14, 23, 0.9);
-    border: 1.5px solid #ff007f;
+    background: var(--hud-bg);
+    border: 1.5px solid var(--accent-pink);
     border-radius: 8px;
     padding: 6px 12px;
     display: flex;
@@ -204,9 +196,9 @@
   }
 
   .lesson-badge-btn {
-    background: rgba(10, 14, 23, 0.9);
-    border: 1.5px solid #00ff88;
-    color: #00ff88;
+    background: var(--hud-bg);
+    border: 1.5px solid var(--accent-green);
+    color: var(--accent-green);
     border-radius: 8px;
     padding: 6px 11px;
     font-size: 12px;
@@ -217,7 +209,7 @@
   }
 
   .lesson-badge-btn:hover {
-    background: #00ff88;
+    background: var(--accent-green);
     color: #0d1117;
   }
 
@@ -227,9 +219,9 @@
     top: 12px;
     right: 12px;
     z-index: 30;
-    background: rgba(10, 14, 23, 0.88);
-    color: #00f0ff;
-    border: 1.5px solid #00f0ff;
+    background: var(--hud-bg);
+    color: var(--accent-cyan);
+    border: 1.5px solid var(--accent-cyan);
     border-radius: 8px;
     padding: 7px 12px;
     font-size: 13px;
@@ -238,14 +230,14 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+    box-shadow: 0 0 12px var(--frame-glow);
     transition: all 0.2s ease;
   }
 
   .fullscreen-btn:hover {
-    background: #00f0ff;
+    background: var(--accent-cyan);
     color: #0d1117;
-    box-shadow: 0 0 18px #00f0ff;
+    box-shadow: 0 0 18px var(--accent-cyan);
   }
 
   /* Екран попередження про портретну орієнтацію на мобільних */
@@ -273,11 +265,11 @@
   .phone-icon {
     width: 48px;
     height: 80px;
-    border: 3px solid #00f0ff;
+    border: 3px solid var(--accent-cyan);
     border-radius: 10px;
     margin-bottom: 18px;
     position: relative;
-    box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+    box-shadow: 0 0 15px var(--frame-glow);
     animation: rotatePhone 2.2s ease-in-out infinite;
   }
 
@@ -290,7 +282,7 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: #00f0ff;
+    background: var(--accent-cyan);
   }
 
   @keyframes rotatePhone {
@@ -300,7 +292,7 @@
   }
 
   .orientation-title {
-    color: #00f0ff;
+    color: var(--accent-cyan);
     font-size: 18px;
     font-weight: bold;
     margin-bottom: 8px;
@@ -318,8 +310,8 @@
 
   .bypass-btn {
     background: transparent;
-    border: 1px solid #ff007f;
-    color: #ff79c6;
+    border: 1px solid var(--accent-pink);
+    color: var(--accent-pink-soft);
     padding: 8px 14px;
     border-radius: 6px;
     font-size: 12px;
@@ -328,7 +320,7 @@
   }
 
   .bypass-btn:hover {
-    background: #ff007f;
+    background: var(--accent-pink);
     color: #fff;
   }
 
@@ -359,19 +351,17 @@
   }
 
   .point-task {
-    border: 2px solid #00f0ff;
-    color: #00f0ff;
-    box-shadow: 0 0 12px #00f0ff, inset 0 0 8px rgba(0, 240, 255, 0.5);
-    animation: pulse-cyan 2s infinite;
-    border-color: var(--accent-cyan); 
+    border: 2px solid var(--accent-cyan);
     color: var(--accent-cyan);
+    box-shadow: 0 0 12px var(--accent-cyan), inset 0 0 8px rgba(0, 240, 255, 0.5);
+    animation: pulse-cyan 2s infinite;
   }
 
   .point-task:hover {
     transform: translate(-50%, -50%) scale(1.2);
-    background: #00f0ff;
+    background: var(--accent-cyan);
     color: #0d1117;
-    box-shadow: 0 0 20px #00f0ff;
+    box-shadow: 0 0 20px var(--accent-cyan);
     animation: none;
     z-index: 20;
   }
@@ -380,35 +370,31 @@
     width: 30px;
     height: 30px;
     font-size: 14px;
-    border: 2px solid #ff007f;
-    color: #ff007f;
-    box-shadow: 0 0 10px #ff007f, inset 0 0 6px rgba(255, 0, 127, 0.5);
-    border-color: var(--accent-pink); 
+    border: 2px solid var(--accent-pink);
     color: var(--accent-pink);
+    box-shadow: 0 0 10px var(--accent-pink), inset 0 0 6px rgba(255, 0, 127, 0.5);
   }
 
   .point-info:hover {
     transform: translate(-50%, -50%) scale(1.2);
-    background: #ff007f;
+    background: var(--accent-pink);
     color: #ffffff;
-    box-shadow: 0 0 20px #ff007f;
+    box-shadow: 0 0 20px var(--accent-pink);
     z-index: 20;
   }
 
   .point-persistent {
-    border: 2px solid #00ff88;
-    color: #00ff88;
+    border: 2px solid var(--accent-green);
+    color: var(--accent-green);
     box-shadow: 0 0 12px rgba(0, 255, 136, 0.75), inset 0 0 8px rgba(0, 255, 136, 0.45);
     animation: pulse-green 2.4s infinite;
-    border-color: var(--accent-green); 
-    color: var(--accent-green);
   }
 
   .point-persistent:hover {
     transform: translate(-50%, -50%) scale(1.2);
-    background: #00ff88;
+    background: var(--accent-green);
     color: #0d1117;
-    box-shadow: 0 0 20px #00ff88;
+    box-shadow: 0 0 20px var(--accent-green);
     animation: none;
     z-index: 20;
   }
@@ -431,9 +417,9 @@
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.8);
   }
 
-  .point-task .tooltip { color: #00f0ff; }
-  .point-info .tooltip { color: #ff79c6; }
-  .point-persistent .tooltip { color: #00ff88; }
+  .point-task .tooltip { color: var(--accent-cyan); }
+  .point-info .tooltip { color: var(--accent-pink-soft); }
+  .point-persistent .tooltip { color: var(--accent-green); }
 
   .map-point:hover .tooltip {
     opacity: 1;
@@ -470,8 +456,8 @@
   }
 
   .modal-box {
-    background: linear-gradient(145deg, #111827, #0b0f19);
-    border: 2px solid #ff007f;
+    background: var(--modal-bg);
+    border: 2px solid var(--accent-pink);
     box-shadow: 0 0 30px rgba(255, 0, 127, 0.4);
     border-radius: 12px;
     max-width: 560px;
@@ -480,15 +466,12 @@
     color: #e5e7eb;
     position: relative;
     animation: fadeIn 0.2s ease-out;
-    background: var(--modal-bg); 
-    border-color: var(--accent-pink);
   }
 
   .modal-box.setup-mode {
     max-width: 440px;
-    border-color: #00f0ff;
-    box-shadow: 0 0 35px rgba(0, 240, 255, 0.35);
     border-color: var(--accent-cyan);
+    box-shadow: 0 0 35px var(--frame-glow);
   }
 
   .modal-box.iframe-mode {
@@ -498,12 +481,12 @@
     padding: 16px 20px;
     display: flex;
     flex-direction: column;
-    border-color: #00f0ff;
-    box-shadow: 0 0 35px rgba(0, 240, 255, 0.4);
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 35px var(--frame-glow);
   }
 
   .modal-box.iframe-mode.persistent-modal {
-    border-color: #00ff88;
+    border-color: var(--accent-green);
     box-shadow: 0 0 35px rgba(0, 255, 136, 0.35);
   }
 
@@ -526,7 +509,7 @@
   }
 
   .modal-title {
-    color: #ff79c6;
+    color: var(--accent-pink-soft);
     font-size: 16px;
     font-weight: bold;
     letter-spacing: 0.4px;
@@ -535,17 +518,12 @@
 
   .modal-box.iframe-mode .modal-title,
   .modal-box.setup-mode .modal-title {
-    color: #00f0ff;
+    color: var(--accent-cyan);
   }
 
   .modal-box.iframe-mode.persistent-modal .modal-title {
-    color: #00ff88;
+    color: var(--accent-green);
   }
-
- .modal-box.setup-mode { border-color: var(--accent-cyan); }
-  .modal-box.iframe-mode { border-color: var(--accent-cyan); }
-  .modal-box.iframe-mode.persistent-modal { border-color: var(--accent-green); }
-  .modal-box.gameover-box { border-color: #ff2a55; }
 
   .modal-controls {
     display: flex;
@@ -576,8 +554,8 @@
     display: none;
     text-decoration: none;
     background: rgba(0, 240, 255, 0.12);
-    border: 1px solid #00f0ff;
-    color: #00f0ff;
+    border: 1px solid var(--accent-cyan);
+    color: var(--accent-cyan);
     padding: 5px 10px;
     border-radius: 6px;
     font-size: 12px;
@@ -587,7 +565,7 @@
   }
 
   .external-link-btn:hover {
-    background: #00f0ff;
+    background: var(--accent-cyan);
     color: #0d1117;
   }
 
@@ -599,8 +577,8 @@
 
   .modal-close {
     background: transparent;
-    border: 1px solid #ff007f;
-    color: #ff007f;
+    border: 1px solid var(--accent-pink);
+    color: var(--accent-pink);
     width: 30px;
     height: 30px;
     border-radius: 6px;
@@ -614,7 +592,7 @@
   }
 
   .modal-close:hover {
-    background: #ff007f;
+    background: var(--accent-pink);
     color: #ffffff;
   }
 
@@ -669,13 +647,13 @@
   }
 
   .field-select:focus {
-    border-color: #00f0ff;
-    box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 10px var(--frame-glow);
   }
 
   .start-lesson-btn {
     margin-top: 4px;
-    background: #00f0ff;
+    background: var(--accent-cyan);
     color: #0d1117;
     border: none;
     border-radius: 8px;
@@ -687,7 +665,7 @@
   }
 
   .start-lesson-btn:hover {
-    background: #66f7ff;
+    filter: brightness(1.12);
   }
 
   .task-iframe-wrap {
@@ -718,7 +696,7 @@
 
   .reset-lives-btn {
     margin-top: 18px;
-    background: #00f0ff;
+    background: var(--accent-cyan);
     color: #0d1117;
     border: none;
     border-radius: 8px;
@@ -730,7 +708,7 @@
   }
 
   .reset-lives-btn:hover {
-    background: #66f7ff;
+    filter: brightness(1.12);
     transform: scale(1.03);
   }
 
@@ -755,7 +733,7 @@
     .shot-btn { font-size: 11px; padding: 4px 7px; }
   }
 
- .snow-canvas {
+  .snow-canvas {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -769,12 +747,11 @@
   .snow-canvas.active {
     opacity: 1;
   }
- 
 </style>
 </head>
 <body>
 
-<div class="map-wrapper" id="mapWrapper">
+<div class="map-wrapper theme-cyber" id="mapWrapper">
   <!-- Верхня панель зліва -->
   <div class="top-left-hud">
     <div class="lives-hud" id="livesHud" title="Кількість життів (1 перехід на іншу вкладку = -1 життя)">
@@ -811,7 +788,7 @@
   <!-- Сцена карти -->
   <div class="map-stage" id="mapContainer">
     <img src="https://lh3.googleusercontent.com/d/18Otyhz_2FVJoackPY4wFiCm29DS7wzsx" alt="Інтерактивна карта" class="map-image" id="mapImg">
-   <canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
+    <canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
   </div>
 
   <!-- Універсальне модальне вікно -->
@@ -861,19 +838,12 @@
   const MAP_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS2agmjo5hLCtidUHoaufuu_fdNpiI1A-72NZ-5xkFwrTtAjglJTidNBwHWF5wOCQuaQ3NrlgX84MFz/pub?gid=0&single=true&output=csv";
   const POINTS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS2agmjo5hLCtidUHoaufuu_fdNpiI1A-72NZ-5xkFwrTtAjglJTidNBwHWF5wOCQuaQ3NrlgX84MFz/pub?gid=621859964&single=true&output=csv";
 
-
   const DEFAULT_MAP_URL = "https://lh3.googleusercontent.com/d/18Otyhz_2FVJoackPY4wFiCm29DS7wzsx";
 
-  // Резервні конфігурації карт для різних класів і уроків
   const DEFAULT_MAPS = [
-    {
-      class: "all",
-      lesson: "all",
-      url: DEFAULT_MAP_URL
-    }
+    { class: "all", lesson: "all", style: "cyber", url: DEFAULT_MAP_URL }
   ];
 
-  // У кожному об'єкті додано class та lesson (можна вказувати конкретний клас/урок або "all" / "" для всіх)
   const DEFAULT_POINTS = [
     {
       class: "*",
@@ -985,7 +955,6 @@
       url: "https://www.flippity.net/v2/vg.php?k=e/2PACX-1vTXcHWTNlodoBnXs1ao8v7Sp80dvHe0LsThY1iotjKUwDwVsQKbG-ZdgZk57ZNqHrOfB1xIyXq6pQWL",
       description: ""
     },
-    // Приклад завдання для іншого уроку цього ж класу
     {
       class: "*",
       lesson: "2",
@@ -997,7 +966,6 @@
       url: "https://wordwall.net/uk/resource/125872164",
       description: ""
     },
-    // Постійна зелена точка для всіх класів і уроків
     {
       class: "all",
       lesson: "all",
@@ -1046,20 +1014,22 @@
   const lessonSelect = document.getElementById('lessonSelect');
   const startLessonBtn = document.getElementById('startLessonBtn');
 
+  const snowCanvas = document.getElementById('snowCanvas');
+  const snowCtx = snowCanvas.getContext('2d');
+  let snowflakes = [];
+  let snowRafId = null;
+  let snowEnabled = false;
 
- function norm(val) {
+  function norm(val) {
     return (val || "").toString().trim().toLowerCase();
   }
 
- 
-function isWildcard(val) {
+  function isWildcard(val) {
     const v = norm(val);
     return v === "" || v === "all" || v === "усі" || v === "всі" || v === "*";
   }
 
-
-
-const MAP_STYLE_CLASSES = {
+  const MAP_STYLE_CLASSES = {
     cyber: "theme-cyber",
     neon: "theme-cyber",
     fallout: "theme-cyber",
@@ -1081,9 +1051,6 @@ const MAP_STYLE_CLASSES = {
     setSnowEnabled(targetClass === "theme-winter");
   }
 
- 
-     
-
   function updateLessonBadge() {
     if (!selectedClass && !selectedLesson) {
       changeLessonBtn.textContent = "Клас / Урок: —";
@@ -1092,64 +1059,35 @@ const MAP_STYLE_CLASSES = {
     }
   }
 
- // Підбір зображення карти за поточним класом та уроком
-  function getMapUrlForSelection(maps, cls, lesson) {
-    if (!Array.isArray(maps) || maps.length === 0) return DEFAULT_MAP_URL;
+  function getMapEntryForSelection(maps, cls, lesson) {
+    if (!Array.isArray(maps) || maps.length === 0) {
+      return { class: "all", lesson: "all", style: "", url: DEFAULT_MAP_URL };
+    }
 
     const c = norm(cls);
     const l = norm(lesson);
     const validMaps = maps.filter(m => m && typeof m.url === "string" && m.url.trim() !== "");
-    if (validMaps.length === 0) return DEFAULT_MAP_URL;
+    if (validMaps.length === 0) {
+      return { class: "all", lesson: "all", style: "", url: DEFAULT_MAP_URL };
+    }
 
-    // 1. Точний збіг класу та уроку
-    const exactMatch = validMaps.find(m =>
-      !isWildcard(m.class) && !isWildcard(m.lesson) && norm(m.class) === c && norm(m.lesson) === l );
-    if (exactMatch) return exactMatch.url.trim();
-    // 2. Конкретний клас + загальний урок (* / all)
-    const classWildcardMatch = validMaps.find(m => !isWildcard(m.class) && isWildcard(m.lesson) &&  norm(m.class) === c );
-    if (classWildcardMatch) return classWildcardMatch.url.trim();
-    // 3. Загальний клас (* / all) + конкретний урок
-    const wildcardLessonMatch = validMaps.find(m =>  isWildcard(m.class) && !isWildcard(m.lesson) &&  norm(m.lesson) === l );
-    if (wildcardLessonMatch) return wildcardLessonMatch.url.trim();
-    // 4. Глобальна карта для всіх класів і уроків (* / all)
-    const globalWildcardMatch = validMaps.find(m => isWildcard(m.class) && isWildcard(m.lesson) );
-    if (globalWildcardMatch) return globalWildcardMatch.url.trim();
-    // 5. Фолбек на першу валідну карту або дефолт
-    return validMaps[0].url.trim() || DEFAULT_MAP_URL;
+    return (
+      validMaps.find(m => !isWildcard(m.class) && !isWildcard(m.lesson) && norm(m.class) === c && norm(m.lesson) === l) ||
+      validMaps.find(m => !isWildcard(m.class) && isWildcard(m.lesson) && norm(m.class) === c) ||
+      validMaps.find(m => isWildcard(m.class) && !isWildcard(m.lesson) && norm(m.lesson) === l) ||
+      validMaps.find(m => isWildcard(m.class) && isWildcard(m.lesson)) ||
+      validMaps[0]
+    );
   }
 
- 
- function getMapEntryForSelection(maps, cls, lesson) {
-  if (!Array.isArray(maps) || maps.length === 0) {
-    return { class: "all", lesson: "all", style: "", url: DEFAULT_MAP_URL };
+  function updateMapImageForSelection() {
+    const entry = getMapEntryForSelection(allMaps, selectedClass, selectedLesson);
+    const nextUrl = (entry && entry.url ? entry.url.trim() : "") || DEFAULT_MAP_URL;
+    if (mapImg.src !== nextUrl) {
+      mapImg.src = nextUrl;
+    }
+    applyMapStyle(entry?.style || "");
   }
-
-  const c = norm(cls);
-  const l = norm(lesson);
-  const validMaps = maps.filter(m => m && typeof m.url === "string" && m.url.trim() !== "");
-  if (validMaps.length === 0) {
-    return { class: "all", lesson: "all", style: "", url: DEFAULT_MAP_URL };
-  }
-
-  return (
-    validMaps.find(m => !isWildcard(m.class) && !isWildcard(m.lesson) && norm(m.class) === c && norm(m.lesson) === l) ||
-    validMaps.find(m => !isWildcard(m.class) && isWildcard(m.lesson) && norm(m.class) === c) ||
-    validMaps.find(m => isWildcard(m.class) && !isWildcard(m.lesson) && norm(m.lesson) === l) ||
-    validMaps.find(m => isWildcard(m.class) && isWildcard(m.lesson)) ||
-    validMaps[0]
-  );
-}
-
-function updateMapImageForSelection() {
-  const entry = getMapEntryForSelection(allMaps, selectedClass, selectedLesson);
-  const nextUrl = (entry && entry.url ? entry.url.trim() : "") || DEFAULT_MAP_URL;
-  if (mapImg.src !== nextUrl) {
-    mapImg.src = nextUrl;
-  }
-  applyMapStyle(entry?.style || "");
-}
-
- 
 
   function populateClassAndLessonSelects(points, maps) {
     const classesSet = new Set();
@@ -1275,7 +1213,7 @@ function updateMapImageForSelection() {
     modal.classList.add('active');
   }
 
-function filterPointsBySelection(points) {
+  function filterPointsBySelection(points) {
     const c = norm(selectedClass);
     const l = norm(selectedLesson);
     if (!c && !l) return points;
@@ -1294,48 +1232,34 @@ function filterPointsBySelection(points) {
     const visiblePoints = filterPointsBySelection(points);
 
     visiblePoints.forEach(point => {
-      if (point.type === "info") {
-        const btn = document.createElement('button');
-        btn.type = "button";
-        btn.className = "map-point point-info";
-        btn.style.top = point.y + "%";
-        btn.style.left = point.x + "%";
-        btn.innerHTML = `${point.label}<span class="tooltip">Легенда локації</span>`;
+      const btn = document.createElement('button');
+      btn.type = "button";
+      btn.style.top = point.y + "%";
+      btn.style.left = point.x + "%";
 
+      if (point.type === "info") {
+        btn.className = "map-point point-info";
+        btn.innerHTML = `${point.label}<span class="tooltip">Легенда локації</span>`;
         btn.addEventListener('click', () => {
           btn.classList.add('visited');
           openInfoModal(point.title, point.description);
         });
-
-        container.appendChild(btn);
       } else if (point.type === "persistent") {
-        const btn = document.createElement('button');
-        btn.type = "button";
         btn.className = "map-point point-persistent";
-        btn.style.top = point.y + "%";
-        btn.style.left = point.x + "%";
         btn.innerHTML = `${point.label}<span class="tooltip">${point.title}</span>`;
-
         btn.addEventListener('click', () => {
           openTaskIframeModal(point.title, point.url, true);
         });
-
-        container.appendChild(btn);
       } else {
-        const btn = document.createElement('button');
-        btn.type = "button";
         btn.className = "map-point point-task";
-        btn.style.top = point.y + "%";
-        btn.style.left = point.x + "%";
         btn.innerHTML = `${point.label}<span class="tooltip">${point.title}</span>`;
-
         btn.addEventListener('click', () => {
           btn.classList.add('visited');
           openTaskIframeModal(point.title, point.url, false);
         });
-
-        container.appendChild(btn);
       }
+
+      container.appendChild(btn);
     });
   }
 
@@ -1548,7 +1472,6 @@ function filterPointsBySelection(points) {
     return parsed.length > 0 ? parsed : null;
   }
 
-  // Зчитування таблиці карт зі стовпцями class та lesson
   function csvToMaps(csvText) {
     const rows = parseCSV(csvText);
     if (rows.length === 0) return null;
@@ -1557,14 +1480,13 @@ function filterPointsBySelection(points) {
     const hasHeaders = headers.some(h => ['class', 'клас', 'lesson', 'урок', 'map_url', 'url', 'посилання', 'value', 'значення'].includes(h));
 
     if (!hasHeaders) {
-      // Підтримка старого формату ключ-значення (A1=map_url, B1=url)
       for (const r of rows) {
         if (r[0] && r[0].toLowerCase() === 'map_url' && r[1]) {
-          return [{ class: 'all', lesson: 'all', url: r[1] }];
+          return [{ class: 'all', lesson: 'all', style: '', url: r[1] }];
         }
       }
       if (rows[0][1] && rows[0][1].startsWith('http')) {
-        return [{ class: 'all', lesson: 'all', url: rows[0][1] }];
+        return [{ class: 'all', lesson: 'all', style: '', url: rows[0][1] }];
       }
       return null;
     }
@@ -1613,9 +1535,7 @@ function filterPointsBySelection(points) {
     }
   }
 
-
-
- async function loadDataFromSheets() {
+  async function loadDataFromSheets() {
     let activeMaps = [];
     let activePoints = [];
     let loadedFromSheet = false;
@@ -1656,7 +1576,6 @@ function filterPointsBySelection(points) {
     renderMap(activeMaps, activePoints);
     openSetupModal(true);
   }
- 
 
   function renderLives() {
     heartEls.forEach((el, index) => {
@@ -1679,28 +1598,28 @@ function filterPointsBySelection(points) {
     modal.classList.add('active');
   }
 
- document.addEventListener("visibilitychange", () => {
-  if (document.hidden) {
-    if (snowRafId) {
-      cancelAnimationFrame(snowRafId);
-      snowRafId = null;
-    }
-    if (lives > 0) {
-      lives--;
-      renderLives();
-
-      livesHud.classList.remove('damage');
-      void livesHud.offsetWidth;
-      livesHud.classList.add('damage');
-
-      if (lives === 0) {
-        showGameOverModal();
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (snowRafId) {
+        cancelAnimationFrame(snowRafId);
+        snowRafId = null;
       }
+      if (lives > 0) {
+        lives--;
+        renderLives();
+
+        livesHud.classList.remove('damage');
+        void livesHud.offsetWidth;
+        livesHud.classList.add('damage');
+
+        if (lives === 0) {
+          showGameOverModal();
+        }
+      }
+    } else if (snowEnabled && !snowRafId) {
+      snowRafId = requestAnimationFrame(drawSnow);
     }
-  } else if (snowEnabled && !snowRafId) {
-    snowRafId = requestAnimationFrame(drawSnow);
-  }
-});
+  });
 
   resetLivesBtn.addEventListener('click', () => {
     lives = MAX_LIVES;
@@ -1770,9 +1689,7 @@ function filterPointsBySelection(points) {
     if (e.key === 'Escape') closeModal();
   });
 
- externalLinkBtn.addEventListener('click', () => {
-    // Даємо браузеру ініціювати перехід за href target="_blank",
-    // а модальне вікно закриваємо та очищаємо iframe.
+  externalLinkBtn.addEventListener('click', () => {
     setTimeout(() => {
       closeModal();
     }, 50);
@@ -1787,20 +1704,7 @@ function filterPointsBySelection(points) {
     }
   });
 
-  loadDataFromSheets();
- console.log(allPoints.map(p => [p.class, p.lesson, p.type, p.x, p.y]));
-
-
-
-
- // Снігопад
-
-const snowCanvas = document.getElementById('snowCanvas');
-  const snowCtx = snowCanvas.getContext('2d');
-  let snowflakes = [];
-  let snowRafId = null;
-  let snowEnabled = false;
-
+  // Снігопад
   function resizeSnowCanvas() {
     const rect = container.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1881,9 +1785,7 @@ const snowCanvas = document.getElementById('snowCanvas');
     if (snowEnabled) resizeSnowCanvas();
   });
 
-
-
- 
+  loadDataFromSheets();
 </script>
 
 </body>
